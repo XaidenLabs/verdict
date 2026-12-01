@@ -1,0 +1,34 @@
+---
+title: "Day 1 — pm-AMM integration verified"
+description: "Confirmed a program-controlled resolver PDA can be pm-AMM's market authority, no upstream changes needed."
+date: "2026-12-01"
+tags: ["Solana", "pm-AMM", "Integration"]
+version: "0.1"
+---
+
+Read PREDICT's [pm-AMM](https://github.com/Mattdgn/pm-amm) source directly
+(commit `3faa955`) rather than assuming the integration would work:
+
+- `resolve_market` only checks `market.authority == signer.key()` — a PDA
+  signing via `invoke_signed` satisfies that, with no fork of pm-AMM required.
+- `initialize_market` requires its `authority` account to also be the rent
+  payer for four account inits plus two Metaplex metadata CPIs, so Verdict's
+  resolver PDA has to be funded with lamports before the CPI, not after.
+
+<Accordion type="multiple" className="w-full not-prose">
+  <AccordionItem value="scaffolded">
+    <AccordionTrigger>Also shipped today</AccordionTrigger>
+    <AccordionContent className="flex flex-col gap-4 text-balance">
+      <ul className="list-disc space-y-2 pl-4">
+        <li>Toolchain: Anchor 1.0.1 (pm-AMM's pinned version), matching Solana CLI</li>
+        <li>Metaplex Token Metadata program dumped from mainnet for LiteSVM fixtures</li>
+        <li>Day 1 LiteSVM test written: create_market → deposit → swap → warp clock → settle → claim_winnings</li>
+        <li>SDK skeleton: PDA derivation, canonical rules hashing, jury commit-reveal helper</li>
+        <li>This site: Next.js app shell with the full route map</li>
+      </ul>
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>
+
+Next: get the Day 1 LiteSVM test green, then the price and optimistic
+resolution paths.
