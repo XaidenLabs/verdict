@@ -2,6 +2,7 @@
 //! `tests/` is its own crate, so helpers unused by a given test binary are
 //! expected - hence the blanket allow.
 #![allow(dead_code)]
+#![allow(deprecated)] // spl_token::instruction / spl_associated_token_account::instruction re-exports
 
 use anchor_lang::prelude::*;
 use litesvm::LiteSVM;
@@ -268,6 +269,26 @@ pub fn set_fake_price_update(
 /// spl-associated-token-account's canonical program id (same on every cluster).
 pub fn spl_ata_program_id() -> Pubkey {
     "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL".parse().unwrap()
+}
+
+/// Creates a real Associated Token Account for `owner`/`mint` and returns its
+/// address (idempotent - a repeat call is a no-op rather than an error).
+pub fn create_ata(
+    svm: &mut LiteSVM,
+    payer: &Keypair,
+    owner: &Pubkey,
+    mint: &Pubkey,
+    spl_token_id: &Pubkey,
+) -> Pubkey {
+    let ata_program = spl_ata_program_id();
+    let ix = spl_associated_token_account::instruction::create_associated_token_account_idempotent(
+        &payer.pubkey(),
+        owner,
+        mint,
+        spl_token_id,
+    );
+    send(svm, &[ix], payer, &[]);
+    derive_ata(owner, mint, spl_token_id, &ata_program)
 }
 
 pub fn derive_ata(owner: &Pubkey, mint: &Pubkey, spl_token_id: &Pubkey, ata_program: &Pubkey) -> Pubkey {

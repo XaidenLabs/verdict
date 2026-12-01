@@ -25,3 +25,18 @@ pub struct MarketFinalized {
     pub market_id: u64,
     pub outcome: Outcome,
 }
+
+#[event]
+pub struct OutcomeProposed {
+    pub market_id: u64,
+    pub proposer: Pubkey,
+    pub outcome: Outcome,
+    pub bond: u64,
+}
+
+#[event]
+pub struct Disputed {
+    pub market_id: u64,
+    pub disputer: Pubkey,
+    pub bond: u64,
+}

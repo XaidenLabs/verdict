@@ -53,4 +53,16 @@ pub mod verdict {
     pub fn finalize_price(ctx: Context<FinalizePrice>) -> Result<()> {
         instructions::price_path::finalize_price(ctx)
     }
+
+    pub fn propose_outcome(ctx: Context<ProposeOutcome>, outcome: state::Outcome) -> Result<()> {
+        instructions::optimistic_path::propose_outcome(ctx, outcome)
+    }
+
+    pub fn dispute(ctx: Context<Dispute>) -> Result<()> {
+        instructions::optimistic_path::dispute(ctx)
+    }
+
+    pub fn finalize_undisputed(ctx: Context<FinalizeUndisputed>) -> Result<()> {
+        instructions::optimistic_path::finalize_undisputed(ctx)
+    }
 }

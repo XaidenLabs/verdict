@@ -27,4 +27,5 @@ solana-sdk-ids = "3"
 solana-system-interface = { version = "3", features = ["bincode"] }
 solana-account = "4"
 spl-token = "9"
+spl-associated-token-account = "8"
 
