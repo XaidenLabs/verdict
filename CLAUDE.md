@@ -187,6 +187,12 @@ cargo test -p verdict --test day1_integration -- --nocapture   # LiteSVM test (r
       deposit → swap → warp clock → `settle` (CPI) → `claim_winnings` pays out.
       Measured CU: create_market 132,726 / settle 13,657 (see `docs/03-architecture.md`).
       GO confirmed as a demonstrated fact, not just a code-reading claim.
+- [x] `initialize_config`: Config PDA + bond_vault/stake_vault (ATAs of
+      `[b"bonds"]`/`[b"stakes"]` PDAs), tested (creates vaults, rejects
+      `jury_quorum == 0`). `programs/verdict/src/` is now split into
+      `state.rs` / `errors.rs` / `constants.rs` / `instructions/*.rs` per the
+      repo layout above - do the same for every instruction added from here.
+- [ ] `create_price_market` / `create_optimistic_market` (next)
 - [ ] P0 price path (Pyth) done
 - [ ] P0 optimistic path done
 - [ ] P0 dispute + jury done
@@ -199,5 +205,5 @@ cargo test -p verdict --test day1_integration -- --nocapture   # LiteSVM test (r
 - [ ] Demo video
 - [ ] Submitted
 
-Last updated: 2026-12-01 — Day 1 gate green. Next: `initialize_config`,
+Last updated: 2026-12-02 — `initialize_config` green. Next:
 `create_price_market`, `create_optimistic_market` (build plan P0 #2).

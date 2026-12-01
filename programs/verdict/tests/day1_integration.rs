@@ -5,45 +5,12 @@
 //! were produced) rather than faked, per CLAUDE.md's "never fake anything".
 #![allow(deprecated)] // spl_token::instruction re-exports spl-token-interface
 
+mod common;
+
 use anchor_lang::prelude::*;
-use litesvm::LiteSVM;
-use sha2::{Digest, Sha256};
-use solana_compute_budget_interface::ComputeBudgetInstruction;
+use common::*;
 use solana_instruction::{AccountMeta, Instruction};
-use solana_keypair::Keypair;
-use solana_signer::Signer;
-use solana_transaction::Transaction;
-use spl_token::solana_program::program_pack::Pack;
-use spl_token::state::{Account as TokenAccount, Mint};
-use std::str::FromStr;
-
-const PM_AMM_ID: &str = "8V872cTKfH1gC5zBvQhrQN2DXSmRNokPPjPsBE46MZNj";
-const MPL_TOKEN_METADATA_ID: &str = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s";
-const VERDICT_ID: &str = "Verd1ct111111111111111111111111111111111111";
-const SPL_TOKEN_ID: &str = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
-
-fn anchor_discriminator(name: &str) -> [u8; 8] {
-    let digest = Sha256::digest(format!("global:{name}").as_bytes());
-    let mut d = [0u8; 8];
-    d.copy_from_slice(&digest[..8]);
-    d
-}
-
-// Hand-rolled borsh encoding for instruction args, to avoid pulling in a
-// second `borsh` crate instance alongside anchor-lang's (see docs/09 if this
-// needs revisiting). borsh encodes fixed-width ints as raw little-endian
-// bytes and strings as a u32 length prefix followed by UTF-8 bytes.
-fn enc_u64(v: u64) -> [u8; 8] {
-    v.to_le_bytes()
-}
-fn enc_i64(v: i64) -> [u8; 8] {
-    v.to_le_bytes()
-}
-fn enc_string(s: &str) -> Vec<u8> {
-    let mut v = (s.len() as u32).to_le_bytes().to_vec();
-    v.extend_from_slice(s.as_bytes());
-    v
-}
+use solana_signer::Signer as _;
 
 /// pm-AMM's `Side` enum (Yes | No) borsh-encodes as a single variant-index byte.
 #[derive(Clone, Copy)]
@@ -58,156 +25,16 @@ impl Side {
     }
 }
 
-struct Ctx {
-    svm: LiteSVM,
-    payer: Keypair,
-    pm_amm_id: Pubkey,
-    mpl_id: Pubkey,
-    verdict_id: Pubkey,
-    spl_token_id: Pubkey,
-    collateral_mint: Pubkey,
-}
-
-fn setup() -> Ctx {
-    let mut svm = LiteSVM::new();
-
-    let pm_amm_id = Pubkey::from_str(PM_AMM_ID).unwrap();
-    let mpl_id = Pubkey::from_str(MPL_TOKEN_METADATA_ID).unwrap();
-    let verdict_id = Pubkey::from_str(VERDICT_ID).unwrap();
-    let spl_token_id = Pubkey::from_str(SPL_TOKEN_ID).unwrap();
-
-    svm.add_program_from_file(pm_amm_id, "../../fixtures/pm_amm.so")
-        .expect("load pm_amm.so (run `cargo build-sbf` in ../pm-amm/anchor/programs/pm_amm)");
-    svm.add_program_from_file(mpl_id, "../../fixtures/mpl_token_metadata.so")
-        .expect("load mpl_token_metadata.so (run `solana program dump`, see docs/06-testing.md)");
-    svm.add_program_from_file(verdict_id, "../../target/deploy/verdict.so")
-        .expect("load verdict.so (run `cargo build-sbf` in programs/verdict)");
-
-    let payer = Keypair::new();
-    svm.airdrop(&payer.pubkey(), 10_000_000_000).unwrap();
-
-    // 6-decimal mock USDC mint, mint authority = payer.
-    let collateral_mint = Keypair::new();
-    let mint_rent = svm.minimum_balance_for_rent_exemption(Mint::LEN);
-    let create_mint_ix = solana_system_interface::instruction::create_account(
-        &payer.pubkey(),
-        &collateral_mint.pubkey(),
-        mint_rent,
-        Mint::LEN as u64,
-        &spl_token_id,
-    );
-    let init_mint_ix = spl_token::instruction::initialize_mint2(
-        &spl_token_id,
-        &collateral_mint.pubkey(),
-        &payer.pubkey(),
-        None,
-        6,
-    )
-    .unwrap();
-    send(
-        &mut svm,
-        &[create_mint_ix, init_mint_ix],
-        &payer,
-        &[&collateral_mint],
-    );
-
-    Ctx {
-        svm,
-        payer,
-        pm_amm_id,
-        mpl_id,
-        verdict_id,
-        spl_token_id,
-        collateral_mint: collateral_mint.pubkey(),
-    }
-}
-
-/// pm-AMM's own TS tests budget 1.4M CU for swap/deposit (docs/02); accrual
-/// math is heavy, so every transaction here raises the compute limit from
-/// Solana's 200k default instead of tuning each call individually.
-fn with_compute_budget(ixs: &[Instruction]) -> Vec<Instruction> {
-    let mut v = vec![ComputeBudgetInstruction::set_compute_unit_limit(1_400_000)];
-    v.extend_from_slice(ixs);
-    v
-}
-
-/// Sends the transaction and returns the compute units it consumed.
-fn send(svm: &mut LiteSVM, ixs: &[Instruction], payer: &Keypair, extra_signers: &[&Keypair]) -> u64 {
-    let mut signers = vec![payer];
-    signers.extend_from_slice(extra_signers);
-    let tx = Transaction::new_signed_with_payer(
-        &with_compute_budget(ixs),
-        Some(&payer.pubkey()),
-        &signers,
-        svm.latest_blockhash(),
-    );
-    let res = svm.send_transaction(tx);
-    assert!(res.is_ok(), "transaction failed: {:#?}", res.err());
-    res.unwrap().compute_units_consumed
-}
-
-/// Create a funded token account (not an ATA - a plain owned token account,
-/// which is all pm-AMM's instructions require).
-fn create_token_account(
-    svm: &mut LiteSVM,
-    payer: &Keypair,
-    spl_token_id: &Pubkey,
-    mint: &Pubkey,
-    owner: &Pubkey,
-) -> Pubkey {
-    let account = Keypair::new();
-    let rent = svm.minimum_balance_for_rent_exemption(TokenAccount::LEN);
-    let create_ix = solana_system_interface::instruction::create_account(
-        &payer.pubkey(),
-        &account.pubkey(),
-        rent,
-        TokenAccount::LEN as u64,
-        spl_token_id,
-    );
-    let init_ix =
-        spl_token::instruction::initialize_account3(spl_token_id, &account.pubkey(), mint, owner)
-            .unwrap();
-    send(svm, &[create_ix, init_ix], payer, &[&account]);
-    account.pubkey()
-}
-
-fn mint_to(
-    svm: &mut LiteSVM,
-    payer: &Keypair,
-    spl_token_id: &Pubkey,
-    mint: &Pubkey,
-    dest: &Pubkey,
-    mint_authority: &Keypair,
-    amount: u64,
-) {
-    let ix = spl_token::instruction::mint_to(
-        spl_token_id,
-        mint,
-        dest,
-        &mint_authority.pubkey(),
-        &[],
-        amount,
-    )
-    .unwrap();
-    send(svm, &[ix], payer, &[mint_authority]);
-}
-
-fn token_balance(svm: &LiteSVM, account: &Pubkey) -> u64 {
-    let data = svm.get_account(account).expect("account not found").data;
-    TokenAccount::unpack(&data).unwrap().amount
-}
-
 #[test]
 fn day1_create_deposit_swap_warp_settle_claim() {
-    let Ctx {
-        mut svm,
-        payer,
-        pm_amm_id,
-        mpl_id,
-        verdict_id,
-        spl_token_id,
-        collateral_mint,
-    } = setup();
+    let (mut svm, progs) = setup_svm();
+    let pm_amm_id = progs.pm_amm_id;
+    let mpl_id = progs.mpl_id;
+    let verdict_id = progs.verdict_id;
+    let spl_token_id = progs.spl_token_id;
+
+    let payer = new_funded_keypair(&mut svm, 10_000_000_000);
+    let collateral_mint = create_mint(&mut svm, &payer, &spl_token_id, &payer.pubkey());
 
     let market_id: u64 = 9_000_000_001; // Verdict's high-range id namespace (docs/03)
     let now = svm.get_sysvar::<Clock>().unix_timestamp;
@@ -264,10 +91,8 @@ fn day1_create_deposit_swap_warp_settle_claim() {
     assert_eq!(authority_bytes, resolver.as_ref(), "authority must be the resolver PDA");
 
     // --- Step 2: LP deposits, user swaps (both go straight to pm-AMM) ---
-    let lp = Keypair::new();
-    svm.airdrop(&lp.pubkey(), 1_000_000_000).unwrap();
-    let user = Keypair::new();
-    svm.airdrop(&user.pubkey(), 1_000_000_000).unwrap();
+    let lp = new_funded_keypair(&mut svm, 1_000_000_000);
+    let user = new_funded_keypair(&mut svm, 1_000_000_000);
 
     let lp_collateral = create_token_account(&mut svm, &payer, &spl_token_id, &collateral_mint, &lp.pubkey());
     let user_collateral =
@@ -336,14 +161,7 @@ fn day1_create_deposit_swap_warp_settle_claim() {
         ],
         data: settle_data.clone(),
     };
-    let early_tx = Transaction::new_signed_with_payer(
-        &with_compute_budget(&[settle_ix.clone()]),
-        Some(&payer.pubkey()),
-        &[&payer],
-        svm.latest_blockhash(),
-    );
-    let early_res = svm.send_transaction(early_tx);
-    assert!(early_res.is_err(), "settle before end_ts must fail (MarketNotExpired)");
+    send_expect_err(&mut svm, &[settle_ix.clone()], &payer, &[]);
 
     // Third party calling pm-AMM resolve_market directly must be Unauthorized.
     let mut resolve_data = anchor_discriminator("resolve_market").to_vec();
@@ -356,14 +174,7 @@ fn day1_create_deposit_swap_warp_settle_claim() {
         ],
         data: resolve_data,
     };
-    let unauthorized_tx = Transaction::new_signed_with_payer(
-        &with_compute_budget(&[unauthorized_ix]),
-        Some(&payer.pubkey()),
-        &[&payer, &user],
-        svm.latest_blockhash(),
-    );
-    let unauthorized_res = svm.send_transaction(unauthorized_tx);
-    assert!(unauthorized_res.is_err(), "third-party resolve_market must be Unauthorized");
+    send_expect_err(&mut svm, &[unauthorized_ix], &payer, &[&user]);
 
     // --- Step 4: warp clock past end_ts ---
     let mut clock = svm.get_sysvar::<Clock>();
