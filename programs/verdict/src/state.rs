@@ -28,3 +28,96 @@ pub struct Config {
     pub allowlist_jurors: bool,
     pub bump: u8,
 }
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug, InitSpace)]
+pub enum MarketKind {
+    Price,
+    Optimistic,
+}
+
+/// docs/03-architecture.md state machine.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug, InitSpace)]
+pub enum MarketStatus {
+    Created,
+    PriceProposed,
+    Proposed,
+    Voting,
+    Revealing,
+    Finalized,
+    Settled,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug, InitSpace)]
+pub enum Comparator {
+    Gt,
+    Gte,
+    Lt,
+    Lte,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug, InitSpace)]
+pub enum Outcome {
+    Yes,
+    No,
+}
+
+/// PDA `[b"vmarket", market_id.to_le_bytes()]` (docs/03-architecture.md).
+/// `market_id` is the same id pm-AMM's own `Market` PDA uses.
+#[account]
+#[derive(InitSpace)]
+pub struct VerdictMarket {
+    pub market_id: u64,
+    pub pm_market: Pubkey,
+    pub creator: Pubkey,
+    pub resolver_bump: u8,
+    pub kind: MarketKind,
+    pub rules_hash: [u8; 32],
+    pub end_ts: i64,
+
+    // Price rules (kind == Price). Zeroed for Optimistic markets.
+    pub feed_id: [u8; 32],
+    pub comparator: Comparator,
+    pub threshold: i64,
+    pub threshold_expo: i32,
+    pub max_conf_bps: u16,
+    pub max_delay_secs: i64,
+
+    // Copied from Config at creation time, so a later `update_config` never
+    // changes the rules of a market that already exists (docs/03).
+    pub challenge_window_secs: i64,
+    pub price_challenge_secs: i64,
+    pub commit_secs: i64,
+    pub reveal_secs: i64,
+    pub resolution_timeout_secs: i64,
+    pub min_proposal_bond: u64,
+
+    pub status: MarketStatus,
+    pub escalated: bool,
+
+    // Price-path evidence.
+    pub evidence_publish_time: i64,
+    pub evidence_price: i64,
+    pub evidence_conf: u64,
+    pub evidence_submitter: Pubkey,
+
+    pub phase_deadline: i64,
+
+    // Optimistic-path proposal/dispute.
+    pub proposer: Pubkey,
+    pub proposed_outcome: Outcome,
+    pub proposal_bond: u64,
+    pub disputer: Pubkey,
+    pub dispute_bond: u64,
+
+    // Jury tallies.
+    pub yes_votes: u16,
+    pub no_votes: u16,
+    pub commits: u16,
+    pub reveals: u16,
+
+    pub final_outcome: Outcome,
+    pub finalized_at: i64,
+    pub settled_at: i64,
+
+    pub bump: u8,
+}

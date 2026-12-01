@@ -4,6 +4,7 @@ use pm_amm::Side;
 
 pub mod constants;
 pub mod errors;
+pub mod events;
 pub mod instructions;
 pub mod state;
 
@@ -31,5 +32,16 @@ pub mod verdict {
 
     pub fn settle(ctx: Context<Settle>, market_id: u64, outcome: Side) -> Result<()> {
         instructions::settle::settle(ctx, market_id, outcome)
+    }
+
+    pub fn create_price_market(ctx: Context<CreateVerdictMarket>, args: CreatePriceMarketArgs) -> Result<()> {
+        instructions::create_verdict_market::create_price_market(ctx, args)
+    }
+
+    pub fn create_optimistic_market(
+        ctx: Context<CreateVerdictMarket>,
+        args: CreateOptimisticMarketArgs,
+    ) -> Result<()> {
+        instructions::create_verdict_market::create_optimistic_market(ctx, args)
     }
 }

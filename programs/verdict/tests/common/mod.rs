@@ -7,7 +7,7 @@ use anchor_lang::prelude::*;
 use litesvm::LiteSVM;
 use sha2::{Digest, Sha256};
 use solana_compute_budget_interface::ComputeBudgetInstruction;
-use solana_instruction::Instruction;
+use solana_instruction::{AccountMeta, Instruction};
 pub use solana_keypair::Keypair;
 use solana_signer::Signer;
 use solana_transaction::Transaction;
@@ -201,4 +201,121 @@ pub fn new_funded_keypair(svm: &mut LiteSVM, lamports: u64) -> Keypair {
     let kp = Keypair::new();
     svm.airdrop(&kp.pubkey(), lamports).unwrap();
     kp
+}
+
+pub fn enc_i32(v: i32) -> [u8; 4] {
+    v.to_le_bytes()
+}
+
+/// spl-associated-token-account's canonical program id (same on every cluster).
+pub fn spl_ata_program_id() -> Pubkey {
+    "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL".parse().unwrap()
+}
+
+pub fn derive_ata(owner: &Pubkey, mint: &Pubkey, spl_token_id: &Pubkey, ata_program: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(
+        &[owner.as_ref(), spl_token_id.as_ref(), mint.as_ref()],
+        ata_program,
+    )
+    .0
+}
+
+pub struct ConfigAccounts {
+    pub config: Pubkey,
+    pub bond_mint: Pubkey,
+    pub bonds_authority: Pubkey,
+    pub bond_vault: Pubkey,
+    pub stakes_authority: Pubkey,
+    pub stake_vault: Pubkey,
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn initialize_config_ix(
+    verdict_id: &Pubkey,
+    admin: &Pubkey,
+    config: &Pubkey,
+    bond_mint: &Pubkey,
+    bonds_authority: &Pubkey,
+    bond_vault: &Pubkey,
+    stakes_authority: &Pubkey,
+    stake_vault: &Pubkey,
+    spl_token_id: &Pubkey,
+    spl_ata_id: &Pubkey,
+    jury_quorum: u8,
+    slash_bps: u16,
+) -> Instruction {
+    let mut data = anchor_discriminator("initialize_config").to_vec();
+    data.extend(enc_u64(10_000_000)); // min_proposal_bond: 10 USDC
+    data.extend(enc_i64(120)); // challenge_window_secs (demo)
+    data.extend(enc_i64(60)); // price_challenge_secs (demo)
+    data.extend(enc_i64(120)); // commit_secs (demo)
+    data.extend(enc_i64(120)); // reveal_secs (demo)
+    data.extend(enc_u64(50_000_000)); // min_juror_stake: 50 USDC
+    data.push(jury_quorum);
+    data.extend(enc_u16(slash_bps));
+    data.extend(enc_i64(86_400)); // resolution_timeout_secs: 1 day
+    data.extend(enc_u64(9_000_000_000)); // id_offset
+    data.extend(enc_bool(true)); // allowlist_jurors
+
+    Instruction {
+        program_id: *verdict_id,
+        accounts: vec![
+            AccountMeta::new(*admin, true),
+            AccountMeta::new(*config, false),
+            AccountMeta::new_readonly(*bond_mint, false),
+            AccountMeta::new_readonly(*bonds_authority, false),
+            AccountMeta::new(*bond_vault, false),
+            AccountMeta::new_readonly(*stakes_authority, false),
+            AccountMeta::new(*stake_vault, false),
+            AccountMeta::new_readonly(*spl_token_id, false),
+            AccountMeta::new_readonly(*spl_ata_id, false),
+            AccountMeta::new_readonly(solana_system_interface::program::ID, false),
+        ],
+        data,
+    }
+}
+
+/// Sends `initialize_config` with demo-tuned windows (docs/09) and returns
+/// every account a test is likely to need next.
+pub fn setup_config(
+    svm: &mut LiteSVM,
+    verdict_id: &Pubkey,
+    spl_token_id: &Pubkey,
+    admin: &Keypair,
+    jury_quorum: u8,
+    slash_bps: u16,
+) -> ConfigAccounts {
+    let ata_program = spl_ata_program_id();
+    let bond_mint = create_mint(svm, admin, spl_token_id, &admin.pubkey());
+
+    let (config, _) = Pubkey::find_program_address(&[b"config"], verdict_id);
+    let (bonds_authority, _) = Pubkey::find_program_address(&[b"bonds"], verdict_id);
+    let (stakes_authority, _) = Pubkey::find_program_address(&[b"stakes"], verdict_id);
+    let bond_vault = derive_ata(&bonds_authority, &bond_mint, spl_token_id, &ata_program);
+    let stake_vault = derive_ata(&stakes_authority, &bond_mint, spl_token_id, &ata_program);
+
+    let ix = initialize_config_ix(
+        verdict_id,
+        &admin.pubkey(),
+        &config,
+        &bond_mint,
+        &bonds_authority,
+        &bond_vault,
+        &stakes_authority,
+        &stake_vault,
+        spl_token_id,
+        &ata_program,
+        jury_quorum,
+        slash_bps,
+    );
+    send(svm, &[ix], admin, &[]);
+
+    ConfigAccounts {
+        config,
+        bond_mint,
+        bonds_authority,
+        bond_vault,
+        stakes_authority,
+        stake_vault,
+    }
 }
