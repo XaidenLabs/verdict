@@ -1,11 +1,24 @@
-import { Placeholder } from "../_components/placeholder";
+import { Suspense } from "react";
+import { SiteHeader } from "@/components/site-header";
+import { StudioForm } from "./studio-form";
 
 export default function StudioPage() {
   return (
-    <Placeholder
-      title="Market Studio"
-      purpose="Question → structured rules form → canonical JSON + hash preview → edge-case sandbox (slide expiry price, toggle stale/missing oracle, see outcome) → create."
-      nextStep="waiting on Verdict's create_price_market / create_optimistic_market instructions and IDL."
-    />
+    <div className="flex flex-1 flex-col bg-background">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-28 pb-24 sm:px-8">
+        <h1 className="text-3xl font-semibold tracking-tight">Market Studio</h1>
+        <p className="mt-2 max-w-xl text-muted-foreground">
+          A question becomes structured rules, hashed, and committed on-chain
+          at creation — nobody can change them later. The hash on the right
+          updates as you type.
+        </p>
+        <div className="mt-10">
+          <Suspense fallback={<div className="h-96" />}>
+            <StudioForm />
+          </Suspense>
+        </div>
+      </main>
+    </div>
   );
 }
