@@ -1,0 +1,44 @@
+import { PublicKey } from "@solana/web3.js";
+
+/**
+ * Verified against pm-AMM source at commit 3faa955 (Mattdgn/pm-amm).
+ * See docs/02-pm-amm-integration.md in the repo root.
+ */
+export const PM_AMM_PROGRAM_ID = new PublicKey(
+  "8V872cTKfH1gC5zBvQhrQN2DXSmRNokPPjPsBE46MZNj",
+);
+
+export const MOCK_USDC_MINT_DEVNET = new PublicKey(
+  "8m8VRDdvuxE4MQZBX8RqKMpuwqBYTQiME7n85Mw73j6A",
+);
+
+export const MPL_TOKEN_METADATA_PROGRAM_ID = new PublicKey(
+  "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s",
+);
+
+/** Replace once `anchor keys sync` assigns Verdict's real deployed address. */
+export const VERDICT_PROGRAM_ID_PLACEHOLDER = new PublicKey(
+  "Verd1ct111111111111111111111111111111111111",
+);
+
+/**
+ * Verdict's id namespace inside pm-AMM's global `market_id` space
+ * (docs/03-architecture.md `Config.id_offset`). pm-AMM ids are global, so
+ * Verdict always allocates from this high range and retries on collision.
+ */
+export const MARKET_ID_OFFSET = 9_000_000_000n;
+
+// Seeds — must match programs/verdict/src/lib.rs and pm-AMM's state.rs exactly.
+export const SEED_RESOLVER = Buffer.from("resolver");
+export const SEED_VMARKET = Buffer.from("vmarket");
+export const SEED_CONFIG = Buffer.from("config");
+export const SEED_JUROR = Buffer.from("juror");
+export const SEED_VOTE = Buffer.from("vote");
+
+export const PM_AMM_SEED_MARKET = Buffer.from("market");
+export const PM_AMM_SEED_YES_MINT = Buffer.from("yes_mint");
+export const PM_AMM_SEED_NO_MINT = Buffer.from("no_mint");
+export const PM_AMM_SEED_VAULT = Buffer.from("vault");
+export const PM_AMM_SEED_LP = Buffer.from("lp");
+
+export const MPL_SEED_METADATA = Buffer.from("metadata");

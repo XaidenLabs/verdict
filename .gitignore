@@ -1,0 +1,10 @@
+/target
+**/*.rs.bk
+.DS_Store
+node_modules/
+.anchor/
+test-ledger/
+dist/
+.next/
+*.tsbuildinfo
+next-env.d.ts
