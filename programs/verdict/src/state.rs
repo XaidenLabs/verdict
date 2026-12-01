@@ -98,6 +98,7 @@ pub struct VerdictMarket {
     pub evidence_publish_time: i64,
     pub evidence_price: i64,
     pub evidence_conf: u64,
+    pub evidence_expo: i32,
     pub evidence_submitter: Pubkey,
 
     pub phase_deadline: i64,

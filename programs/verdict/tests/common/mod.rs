@@ -19,6 +19,13 @@ pub const PM_AMM_ID: &str = "8V872cTKfH1gC5zBvQhrQN2DXSmRNokPPjPsBE46MZNj";
 pub const MPL_TOKEN_METADATA_ID: &str = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s";
 pub const VERDICT_ID: &str = "Verd1ct111111111111111111111111111111111111";
 pub const SPL_TOKEN_ID: &str = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+/// Pyth Core receiver (confirmed 2026-12-02, see docs/06-testing.md).
+pub const PYTH_RECEIVER_ID: &str = "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ";
+/// SOL/USD (confirmed 2026-12-02, see docs/07-sdk-and-frontend.md).
+pub const SOL_USD_FEED_ID: [u8; 32] = [
+    0xef, 0x0d, 0x8b, 0x6f, 0xda, 0x2c, 0xeb, 0xa4, 0x1d, 0xa1, 0x5d, 0x40, 0x95, 0xd1, 0xda, 0x39,
+    0x2a, 0x0d, 0x2f, 0x8e, 0xd0, 0xc6, 0xc7, 0xbc, 0x0f, 0x4c, 0xfa, 0xc8, 0xc2, 0x80, 0xb5, 0x6d,
+];
 
 pub struct Programs {
     pub pm_amm_id: Pubkey,
@@ -205,6 +212,57 @@ pub fn new_funded_keypair(svm: &mut LiteSVM, lamports: u64) -> Keypair {
 
 pub fn enc_i32(v: i32) -> [u8; 4] {
     v.to_le_bytes()
+}
+
+pub fn account_discriminator(name: &str) -> [u8; 8] {
+    let digest = Sha256::digest(format!("account:{name}").as_bytes());
+    let mut d = [0u8; 8];
+    d.copy_from_slice(&digest[..8]);
+    d
+}
+
+/// Writes a fake `PriceUpdateV2` account directly into LiteSVM (correct
+/// owner, discriminator, verification_level = Full), per docs/06-testing.md
+/// - the on-chain layout is real (verified against pyth-solana-receiver-sdk
+/// 2.0.0 source, docs/07), only the *data inside it* is fabricated, which is
+/// the normal way to unit-test against a third-party oracle.
+#[allow(clippy::too_many_arguments)]
+pub fn set_fake_price_update(
+    svm: &mut LiteSVM,
+    address: &Pubkey,
+    feed_id: [u8; 32],
+    price: i64,
+    conf: u64,
+    exponent: i32,
+    publish_time: i64,
+) {
+    let pyth_receiver_id: Pubkey = PYTH_RECEIVER_ID.parse().unwrap();
+
+    let mut data = account_discriminator("PriceUpdateV2").to_vec();
+    data.extend([0u8; 32]); // write_authority (unused by Verdict's checks)
+    data.push(1); // VerificationLevel::Full (variant index 1; Partial{u8} is 0)
+    data.extend(feed_id);
+    data.extend(enc_u64(price as u64)); // price: i64, le bytes identical via cast
+    data.extend(enc_u64(conf));
+    data.extend(enc_i32(exponent));
+    data.extend(enc_u64(publish_time as u64)); // publish_time: i64
+    data.extend(enc_u64(0)); // prev_publish_time: i64
+    data.extend(enc_u64(0)); // ema_price: i64
+    data.extend(enc_u64(0)); // ema_conf: u64
+    data.extend(enc_u64(0)); // posted_slot: u64
+
+    let rent = svm.minimum_balance_for_rent_exemption(data.len());
+    svm.set_account(
+        *address,
+        solana_account::Account {
+            lamports: rent,
+            data,
+            owner: pyth_receiver_id,
+            executable: false,
+            rent_epoch: 0,
+        },
+    )
+    .unwrap();
 }
 
 /// spl-associated-token-account's canonical program id (same on every cluster).

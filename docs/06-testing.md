@@ -11,7 +11,7 @@
 |---|---|
 | `pm_amm.so` | `anchor build` in `../pm-amm/anchor` (same commit as devnet) |
 | `mpl_token_metadata.so` | `solana program dump -u m metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s` |
-| `pyth_receiver.so` | `solana program dump -u m rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ` (verify ID against Pyth docs) |
+| `pyth_receiver.so` | `solana program dump -u m rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ` (ID confirmed 2026-12-02 against pyth-crosschain `pyth_solana_receiver_sdk/src/lib.rs` `declare_id!` and docs.pyth.network/pro/contract-addresses — this is the "Pyth Core" receiver, same address on mainnet and devnet) |
 | `price_update_sol.json` | A real `PriceUpdateV2` account dumped from devnet, or a hand-built account with owner = receiver program. Tests rewrite `publish_time`/`price` fields |
 
 Writing a fake `PriceUpdateV2` account directly into LiteSVM (correct owner,

@@ -6,6 +6,7 @@ pub mod constants;
 pub mod errors;
 pub mod events;
 pub mod instructions;
+pub mod pyth;
 pub mod state;
 
 use instructions::*;
@@ -43,5 +44,13 @@ pub mod verdict {
         args: CreateOptimisticMarketArgs,
     ) -> Result<()> {
         instructions::create_verdict_market::create_optimistic_market(ctx, args)
+    }
+
+    pub fn submit_price_evidence(ctx: Context<SubmitPriceEvidence>) -> Result<()> {
+        instructions::price_path::submit_price_evidence(ctx)
+    }
+
+    pub fn finalize_price(ctx: Context<FinalizePrice>) -> Result<()> {
+        instructions::price_path::finalize_price(ctx)
     }
 }

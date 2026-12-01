@@ -37,7 +37,16 @@ Helpers: `canonicalRulesJson(rules)`, `computeCommitment(marketId, choice, salt,
 Pyth: use `@pythnetwork/hermes-client` + `@pythnetwork/pyth-solana-receiver`
 to fetch and post an update whose `publish_time >= end_ts`.
 SOL/USD feed id: `0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d`
-(verify against Pyth's price feed list before using).
+(confirmed 2026-12-02 against Pyth's symbols API, `pyth.dourolabs.app/v1/symbols`,
+entry `Crypto.SOL/USD`).
+
+Rust crate: `pyth-solana-receiver-sdk` (latest 2.0.0, pairs with Anchor 1.0+).
+`PriceUpdateV2 { write_authority, verification_level, price_message, posted_slot }`,
+where `price_message: PriceFeedMessage` has `feed_id: [u8;32], price: i64,
+conf: u64, exponent: i32, publish_time: i64` (plus `prev_publish_time`,
+`ema_price`, `ema_conf` - unused by Verdict). Use
+`get_price_no_older_than(&clock, max_age_secs, &feed_id)`, which requires
+`VerificationLevel::Full`.
 
 ## Frontend (`app/`, Next.js App Router + TS + Tailwind)
 

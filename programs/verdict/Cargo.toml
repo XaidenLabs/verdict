@@ -13,6 +13,7 @@ idl-build = []
 anchor-lang = { version = "1.0", features = ["init-if-needed"] }
 anchor-spl = { version = "1.0", features = ["metadata"] }
 pm_amm = { path = "../../../pm-amm/anchor/programs/pm_amm", features = ["cpi"] }
+pyth-solana-receiver-sdk = "2"
 
 [dev-dependencies]
 litesvm = "0.18"
@@ -24,5 +25,6 @@ solana-signer = "3"
 solana-instruction = "4"
 solana-sdk-ids = "3"
 solana-system-interface = { version = "3", features = ["bincode"] }
+solana-account = "4"
 spl-token = "9"
 

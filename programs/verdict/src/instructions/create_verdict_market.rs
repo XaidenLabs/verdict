@@ -152,6 +152,7 @@ fn init_vmarket(
     vmarket.evidence_publish_time = 0;
     vmarket.evidence_price = 0;
     vmarket.evidence_conf = 0;
+    vmarket.evidence_expo = 0;
     vmarket.evidence_submitter = Pubkey::default();
     vmarket.phase_deadline = 0;
 
