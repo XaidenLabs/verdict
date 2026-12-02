@@ -16,6 +16,15 @@
   ],
   "license": "MIT",
   "author": "Verdict",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XaidenLabs/verdict.git",
+    "directory": "sdk"
+  },
+  "homepage": "https://github.com/XaidenLabs/verdict#readme",
+  "bugs": {
+    "url": "https://github.com/XaidenLabs/verdict/issues"
+  },
   "keywords": [
     "solana",
     "prediction-markets",
