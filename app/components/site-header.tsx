@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/site";
+import { WalletButton } from "@/components/wallet-button";
 
 const NAV_LINKS = [
   { href: "/markets", label: "Markets" },
   { href: "/studio", label: "Studio" },
+  { href: "/jury", label: "Jury" },
   { href: "/docs", label: "Docs" },
   { href: "/changelog", label: "Changelog" },
 ];
@@ -26,14 +28,17 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <a
-          href={siteConfig.links.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shrink-0 rounded-md border border-border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent"
-        >
-          GitHub
-        </a>
+        <div className="flex shrink-0 items-center gap-3">
+          <a
+            href={siteConfig.links.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden rounded-md border border-border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent sm:inline-block"
+          >
+            GitHub
+          </a>
+          <WalletButton />
+        </div>
       </div>
     </header>
   );

@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useWallet } from "@solana/wallet-adapter-react";
+import { MOCK_USDC_MINT_DEVNET, SOL_USD_FEED_ID } from "@verdict/sdk";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,9 +15,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { WalletButton } from "@/components/wallet-button";
+import { useVerdict } from "@/lib/use-verdict";
 import { canonicalRulesJson, rulesHashHex, type MarketRules } from "@/lib/rules";
 
 type Kind = "price" | "optimistic";
+
+/** pm-AMM authority's rent for market + yes/no mints + vault + 2 Metaplex
+ * metadata accounts (CLAUDE.md: "budget ~0.05 SOL; measure in tests"). */
+const RESOLVER_RENT_LAMPORTS = 60_000_000n;
+/** Threshold is stored as an integer at this exponent (cents), independent
+ * of whatever exponent the Pyth price update happens to report at -
+ * `finalize_price` rescales the evidence to match before comparing. */
+const THRESHOLD_EXPO = -2;
 
 function defaultEndTs(): string {
   const d = new Date(Date.now() + 24 * 3600 * 1000);
@@ -52,7 +65,16 @@ export function StudioForm() {
 
   const [hash, setHash] = useState<string | null>(null);
 
+  const { connected } = useWallet();
+  const verdict = useVerdict();
+  const router = useRouter();
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+
   const endTs = Math.floor(new Date(endTsLocal).getTime() / 1000);
+  const nameBytes = new TextEncoder().encode(question).length;
+  const nameValid = nameBytes > 0 && nameBytes <= 64;
+  const feedSupported = feedId === "SOL/USD";
 
   const rules: MarketRules =
     kind === "price"
@@ -91,6 +113,47 @@ export function StudioForm() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [json]);
+
+  async function createMarket() {
+    if (!verdict || !hash) return;
+    setCreating(true);
+    setCreateError(null);
+    try {
+      const rulesHash = Buffer.from(hash, "hex");
+      const result =
+        kind === "price"
+          ? await verdict.createPriceMarket({
+              creator: verdict.wallet.publicKey,
+              collateralMint: MOCK_USDC_MINT_DEVNET,
+              endTs: BigInt(endTs),
+              name: question,
+              feedId: SOL_USD_FEED_ID,
+              comparator,
+              threshold: BigInt(Math.round(parseFloat(threshold) * 100)),
+              thresholdExpo: THRESHOLD_EXPO,
+              maxConfBps,
+              maxDelaySecs: BigInt(maxDelaySecs),
+              rulesHash,
+              resolverRentLamports: RESOLVER_RENT_LAMPORTS,
+            })
+          : await verdict.createOptimisticMarket({
+              creator: verdict.wallet.publicKey,
+              collateralMint: MOCK_USDC_MINT_DEVNET,
+              endTs: BigInt(endTs),
+              name: question,
+              rulesHash,
+              resolverRentLamports: RESOLVER_RENT_LAMPORTS,
+            });
+      router.push(`/markets/${result.marketId}`);
+    } catch (e) {
+      setCreateError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  const canCreate =
+    nameValid && (kind === "optimistic" || feedSupported) && connected && !creating;
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
@@ -231,9 +294,31 @@ export function StudioForm() {
           />
         </div>
 
-        <Button disabled className="w-fit">
-          Create market — waiting on create_price_market (not deployed yet)
-        </Button>
+        {!nameValid && (
+          <p className="text-xs text-destructive">
+            Question must be 1–64 bytes when UTF-8 encoded ({nameBytes}/64).
+          </p>
+        )}
+        {kind === "price" && !feedSupported && (
+          <p className="text-xs text-destructive">
+            Only SOL/USD is wired on-chain so far — BTC/USD is tracked in the
+            build plan (docs/05) but not yet implemented.
+          </p>
+        )}
+
+        <div className="flex items-center gap-3">
+          {connected ? (
+            <Button disabled={!canCreate} onClick={createMarket} className="w-fit">
+              {creating ? "Creating…" : "Create market"}
+            </Button>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">Connect a wallet to create.</p>
+              <WalletButton />
+            </>
+          )}
+        </div>
+        {createError && <p className="text-xs text-destructive">{createError}</p>}
       </div>
 
       <div className="flex flex-col gap-4">

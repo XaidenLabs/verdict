@@ -1,11 +1,20 @@
-import { Placeholder } from "../_components/placeholder";
+import { SiteHeader } from "@/components/site-header";
+import { JurorPanel } from "./juror-panel";
 
 export default function JuryPage() {
   return (
-    <Placeholder
-      title="Jury"
-      purpose="Register/stake, open disputes, commit (salt saved locally + downloadable backup), reveal, rewards."
-      nextStep="waiting on register_juror / commit_vote / reveal_vote (build plan P0 #5, Day 4)."
-    />
+    <div className="flex flex-1 flex-col bg-background">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-6 pt-28 pb-24 sm:px-8">
+        <h1 className="text-3xl font-semibold tracking-tight">Jury</h1>
+        <p className="mt-2 max-w-xl text-muted-foreground">
+          Register, stake, and vote one person, one vote on disputed markets -
+          commit now, reveal once the window opens.
+        </p>
+        <div className="mt-10">
+          <JurorPanel />
+        </div>
+      </main>
+    </div>
   );
 }

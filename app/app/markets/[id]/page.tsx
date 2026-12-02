@@ -1,6 +1,5 @@
-import { Placeholder } from "../../_components/placeholder";
-
-export const instant = false;
+import { SiteHeader } from "@/components/site-header";
+import { MarketDetail } from "./market-detail";
 
 export default async function MarketPage({
   params,
@@ -8,11 +7,30 @@ export default async function MarketPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  let marketId: bigint;
+  try {
+    marketId = BigInt(id);
+  } catch {
+    marketId = -1n;
+  }
+
   return (
-    <Placeholder
-      title={`Market ${id}`}
-      purpose="Trade (pm-AMM swap), LP, rules card, live resolution timeline, actions (submit evidence, propose, dispute, finalize, settle, claim)."
-      nextStep="waiting on Verdict + pm-AMM IDLs."
-    />
+    <div className="flex flex-1 flex-col bg-background">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-28 pb-24 sm:px-8">
+        <h1 className="text-3xl font-semibold tracking-tight">Market #{id}</h1>
+        <p className="mt-2 max-w-xl text-muted-foreground">
+          Trade on pm-AMM, watch the resolution timeline, and act on whichever
+          step is next - all read directly from the account, live.
+        </p>
+        <div className="mt-10">
+          {marketId >= 0n ? (
+            <MarketDetail marketId={marketId} />
+          ) : (
+            <p className="text-sm text-destructive">Invalid market id.</p>
+          )}
+        </div>
+      </main>
+    </div>
   );
 }

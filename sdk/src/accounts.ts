@@ -151,6 +151,49 @@ export interface Config {
   bump: number;
 }
 
+export interface Juror {
+  authority: PublicKey;
+  stake: bigint;
+  activeDisputes: number;
+  approved: boolean;
+  votesCast: number;
+  slashedTotal: bigint;
+  bump: number;
+}
+
+export function decodeJuror(data: Buffer): Juror {
+  let o = 8;
+  const authority = readPubkey(data, o); o += 32;
+  const stake = data.readBigUInt64LE(o); o += 8;
+  const activeDisputes = data.readUInt16LE(o); o += 2;
+  const approved = data.readUInt8(o) === 1; o += 1;
+  const votesCast = data.readUInt32LE(o); o += 4;
+  const slashedTotal = data.readBigUInt64LE(o); o += 8;
+  const bump = data.readUInt8(o); o += 1;
+  return { authority, stake, activeDisputes, approved, votesCast, slashedTotal, bump };
+}
+
+export interface Vote {
+  commitment: Buffer;
+  revealed: boolean;
+  choice: Outcome | null;
+  settled: boolean;
+}
+
+export function decodeVote(data: Buffer): Vote {
+  let o = 8;
+  const commitment = Buffer.from(data.subarray(o, o + 32)); o += 32;
+  const revealed = data.readUInt8(o) === 1; o += 1;
+  const hasChoice = data.readUInt8(o) === 1; o += 1;
+  let choice: Outcome | null = null;
+  if (hasChoice) {
+    choice = data.readUInt8(o) === 0 ? "yes" : "no";
+    o += 1;
+  }
+  const settled = data.readUInt8(o) === 1; o += 1;
+  return { commitment, revealed, choice, settled };
+}
+
 export function decodeConfig(data: Buffer): Config {
   let o = 8;
   const admin = readPubkey(data, o); o += 32;

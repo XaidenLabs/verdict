@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SolanaProvider } from "@/components/wallet-provider";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <SolanaProvider>{children}</SolanaProvider>
         </ThemeProvider>
       </body>
     </html>

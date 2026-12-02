@@ -28,7 +28,14 @@ import {
   type CreatePriceMarketArgs,
   type Outcome,
 } from "./instructions.js";
-import { decodeVerdictMarket, type VerdictMarket } from "./accounts.js";
+import {
+  decodeVerdictMarket,
+  decodeJuror,
+  decodeVote,
+  type VerdictMarket,
+  type Juror,
+  type Vote,
+} from "./accounts.js";
 import { pda } from "./pda.js";
 
 export * from "./constants.js";
@@ -191,6 +198,21 @@ export class Verdict {
       );
     }
     return this.send([executeSettlementIx(marketId, market.pmMarket, this.programId)]);
+  }
+
+  async getJuror(authority: PublicKey): Promise<Juror | null> {
+    const [juror] = pda.juror(authority, this.programId);
+    const info = await this.connection.getAccountInfo(juror);
+    if (!info) return null;
+    return decodeJuror(info.data);
+  }
+
+  async getVote(marketId: bigint, jurorAuthority: PublicKey): Promise<Vote | null> {
+    const [vmarket] = pda.vmarket(marketId, this.programId);
+    const [vote] = pda.vote(vmarket, jurorAuthority, this.programId);
+    const info = await this.connection.getAccountInfo(vote);
+    if (!info) return null;
+    return decodeVote(info.data);
   }
 
   async getMarket(marketId: bigint): Promise<VerdictMarket | null> {
