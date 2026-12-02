@@ -1,4 +1,5 @@
-import { createHash, randomBytes } from "node:crypto";
+import { Buffer } from "buffer";
+import { sha256 } from "@noble/hashes/sha256";
 import type { PublicKey } from "@solana/web3.js";
 
 export type Choice = "yes" | "no";
@@ -8,6 +9,11 @@ export type Choice = "yes" | "no";
  * matching `programs/verdict/src/instructions/jury.rs::compute_commitment` exactly:
  *
  * commitment = sha256(market_id_le(8) || choice_byte(1) || salt(32) || juror_pubkey(32))
+ *
+ * Uses `@noble/hashes` and Web Crypto (`crypto.getRandomValues`) rather than
+ * `node:crypto` because this file also runs in the browser (the Jury page) -
+ * both are isomorphic and work identically in Node and in a bundled Turbopack
+ * build, whereas `node:crypto` isn't polyfilled there.
  */
 export function computeCommitment(
   marketId: bigint,
@@ -19,12 +25,14 @@ export function computeCommitment(
   const marketIdBuf = Buffer.alloc(8);
   marketIdBuf.writeBigUInt64LE(marketId);
   const choiceByte = Buffer.from([choice === "yes" ? 0 : 1]);
-  return createHash("sha256")
-    .update(Buffer.concat([marketIdBuf, choiceByte, salt, juror.toBuffer()]))
-    .digest();
+  return Buffer.from(
+    sha256(Buffer.concat([marketIdBuf, choiceByte, salt, juror.toBuffer()])),
+  );
 }
 
 /** A fresh random 32-byte salt for a commit. Save it locally — reveal needs it back. */
 export function generateSalt(): Buffer {
-  return randomBytes(32);
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Buffer.from(bytes);
 }

@@ -12,9 +12,13 @@ import { DEVNET_RPC_ENDPOINT } from "@/lib/solana";
 
 import "@solana/wallet-adapter-react-ui/styles.css";
 
-if (typeof globalThis.Buffer === "undefined") {
+if (typeof window !== "undefined") {
   // @solana/web3.js and the wallet adapters expect a global Buffer in the
   // browser; Turbopack doesn't polyfill node builtins the way webpack did.
+  // Always install the full `buffer` package here rather than only when
+  // `globalThis.Buffer` is undefined - some other bundled dependency can
+  // leave behind a partial shim (missing e.g. `writeBigUInt64LE`) that a
+  // presence check alone wouldn't catch.
   globalThis.Buffer = Buffer;
 }
 

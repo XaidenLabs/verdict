@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { Buffer } from "buffer";
+import { sha256 } from "@noble/hashes/sha256";
 
 /**
  * Minimal hand-rolled borsh encoding for instruction args - the same
@@ -6,14 +7,19 @@ import { createHash } from "node:crypto";
  * (see its comment for why: avoids pulling in a second borsh/Anchor-client
  * dependency just to encode a handful of primitives). Anchor's instruction
  * discriminator is `sha256("global:<name>")[0..8]`.
+ *
+ * Uses `@noble/hashes` rather than `node:crypto` because this file also runs
+ * in the browser (Studio, Jury): Turbopack doesn't polyfill Node's `crypto`
+ * module, and `@noble/hashes` is a pure-JS, isomorphic implementation with
+ * the exact same digest either way.
  */
 export function discriminator(name: string): Buffer {
-  return createHash("sha256").update(`global:${name}`).digest().subarray(0, 8);
+  return Buffer.from(sha256(Buffer.from(`global:${name}`, "utf8"))).subarray(0, 8);
 }
 
 /** Account discriminator: `sha256("account:<Name>")[0..8]` (note the PascalCase name). */
 export function accountDiscriminator(name: string): Buffer {
-  return createHash("sha256").update(`account:${name}`).digest().subarray(0, 8);
+  return Buffer.from(sha256(Buffer.from(`account:${name}`, "utf8"))).subarray(0, 8);
 }
 
 export function encU16(v: number): Buffer {
