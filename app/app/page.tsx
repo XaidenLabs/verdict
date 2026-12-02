@@ -129,6 +129,25 @@ export default function Home() {
           </ol>
         </section>
 
+        <section className="mx-auto mt-28 max-w-4xl px-6 sm:px-8">
+          <h2 className="text-center text-sm font-medium uppercase tracking-widest text-muted-foreground">
+            Live on devnet
+          </h2>
+          <div className="mt-8 rounded-2xl border border-dashed border-border p-8 text-center">
+            <p className="text-sm text-muted-foreground">
+              The markets list is read live from the program, with no
+              indexer and no wallet required - nothing you see there is a
+              mockup.
+            </p>
+            <Link
+              href="/markets"
+              className="mt-4 inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-border px-4 text-sm font-medium transition-colors hover:bg-accent"
+            >
+              Browse markets →
+            </Link>
+          </div>
+        </section>
+
         <section className="mx-auto mt-28 max-w-3xl px-6 pb-28 text-center sm:px-8">
           <h2 className="text-balance text-3xl font-medium tracking-tight sm:text-4xl">
             Any prediction market can call Verdict with one CPI.
