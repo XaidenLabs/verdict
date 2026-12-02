@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { Buffer } from "buffer";
+import { sha256 } from "@noble/hashes/sha256";
 
 /**
  * Canonical rules objects, matching the JSON shape in
@@ -56,7 +57,7 @@ function sortKeysDeep(value: unknown): unknown {
 
 /** sha256 of the canonical JSON, as a hex string. Stored on-chain as [u8; 32]. */
 export function rulesHash(rules: MarketRules): Buffer {
-  return createHash("sha256").update(canonicalRulesJson(rules)).digest();
+  return Buffer.from(sha256(Buffer.from(canonicalRulesJson(rules), "utf8")));
 }
 
 export function rulesHashHex(rules: MarketRules): string {

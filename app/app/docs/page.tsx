@@ -38,18 +38,52 @@ export default function DocsPage() {
           no Anchor IDL client, just a thin wrapper over real transactions.
         </p>
 
+        <Section title="Before you start">
+          <ul className="list-disc space-y-2 pl-4">
+            <li>
+              <strong>Devnet only.</strong> Point everything at{" "}
+              <code>https://api.devnet.solana.com</code> (or another devnet
+              RPC). The on-chain program is unaudited - don&apos;t use
+              mainnet or point real funds at it.
+            </li>
+            <li>
+              <strong>A funded devnet wallet</strong> for whichever account
+              signs each call (creator, proposer, disputer, juror). Airdrop
+              with <code>solana airdrop 1 &lt;pubkey&gt; -u devnet</code> or a
+              web faucet.
+            </li>
+            <li>
+              <strong>pm-AMM&apos;s devnet mock USDC</strong> as your
+              collateral mint - <code>MOCK_USDC_MINT_DEVNET</code>, exported
+              by the SDK - unless you&apos;re using your own 6-decimal mint.
+            </li>
+            <li>
+              <strong>You don&apos;t deploy anything.</strong> You call the
+              already-deployed Verdict program
+              (<code>VERDICT_PROGRAM_ID</code>, exported by the SDK) over CPI
+              to the already-deployed pm-AMM. Nothing here requires Anchor,
+              Rust, or a build step.
+            </li>
+          </ul>
+        </Section>
+
         <Section title="Install">
           <p>
-            Not yet published - for now, build the SDK from source and
-            install the tarball it packs:
+            Published and public on npm - one command, nothing to build:
           </p>
-          <Code>{`cd sdk && npm install && npm run build && npm pack --pack-destination .
-cd ../your-app && npm install ../verdict/sdk/verdict-sdk-0.0.1.tgz`}</Code>
+          <Code>{`npm install @verdict-protocol/sdk`}</Code>
           <p>
-            (Why a tarball and not <code>file:../sdk</code>? See{" "}
-            <code>docs/09-decisions-and-risks.md</code> decision D15 in the
-            repo - short version: Next.js/Turbopack won&apos;t resolve a
-            module through a symlink that escapes your app&apos;s directory.)
+            Package page:{" "}
+            <a
+              href="https://www.npmjs.com/package/@verdict-protocol/sdk"
+              className="underline"
+            >
+              npmjs.com/package/@verdict-protocol/sdk
+            </a>
+            . Works the same in a Node script and in a bundled browser app
+            (Next.js, Vite, whatever) - it uses <code>@noble/hashes</code> and
+            Web Crypto instead of <code>node:crypto</code>, so nothing needs
+            polyfilling.
           </p>
         </Section>
 
@@ -77,38 +111,60 @@ const verdict = new Verdict(
             settles from a bonded proposal, with a dispute path to a jury if
             someone challenges it.
           </p>
-          <Code>{`const { marketId, pmMarket } = await verdict.createPriceMarket({
+          <p>
+            <code>rulesHash</code> is yours to define - it&apos;s a sha256 of
+            whatever canonical JSON you want to commit to being unable to
+            change later. Use the SDK&apos;s own helper so your markets hash
+            the same way Verdict&apos;s Market Studio and Receipt page do:
+          </p>
+          <Code>{`import { rulesHash, type PriceRules } from "@verdict-protocol/sdk";
+
+const rules: PriceRules = {
+  version: 1,
+  kind: "price",
+  question: "Will SOL be above $200 at this time tomorrow?",
+  feed_id: "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+  comparator: "gt",
+  threshold: "20000",      // integer at thresholdExpo
+  observation: "pyth",
+  end_ts: Math.floor(Date.now() / 1000) + 86_400,
+  max_delay_secs: 60,
+  max_conf_bps: 50,
+  fallback: "void",
+};
+
+const { marketId, pmMarket } = await verdict.createPriceMarket({
   creator: wallet.publicKey,
   collateralMint: MOCK_USDC_MINT_DEVNET, // 6 decimals, per pm-AMM
-  endTs: BigInt(Math.floor(Date.now() / 1000) + 86_400),
+  endTs: BigInt(rules.end_ts),
   name: "SOL > $200 by tomorrow",           // <= 64 bytes
-  feedId: SOL_USD_FEED_ID,                  // only SOL/USD is wired so far
+  feedId: SOL_USD_FEED_ID,                  // SOL/USD and BTC/USD are wired so far
   comparator: "gt",                         // "gt" | "gte" | "lt" | "lte"
   threshold: 20000n,                        // integer at thresholdExpo
   thresholdExpo: -2,                        // e.g. cents: 20000 * 10^-2 = $200.00
   maxConfBps: 50,                           // reject prices with wide confidence
   maxDelaySecs: 60n,                        // evidence must land within this window of endTs
-  rulesHash: Buffer.from(sha256HexOfYourRulesJson, "hex"),
+  rulesHash: rulesHash(rules),
   resolverRentLamports: 60_000_000n,        // funds the resolver PDA; pm-AMM's init rent
 });
 
-// or:
+// or, for a question nothing on-chain can price automatically:
 await verdict.createOptimisticMarket({
   creator: wallet.publicKey,
   collateralMint: MOCK_USDC_MINT_DEVNET,
   endTs: BigInt(Math.floor(Date.now() / 1000) + 86_400),
   name: "Did the event happen as described?",
-  rulesHash,
+  rulesHash: rulesHash({
+    version: 1,
+    kind: "optimistic",
+    question: "Did the event happen as described?",
+    resolution_source: "https://example.com/the-official-result",
+    edge_cases: "If postponed, resolves when it actually happens.",
+    end_ts: Math.floor(Date.now() / 1000) + 86_400,
+    fallback: "void",
+  }),
   resolverRentLamports: 60_000_000n,
 });`}</Code>
-          <p>
-            <code>rulesHash</code> is yours to define - it&apos;s just a
-            sha256 of whatever canonical JSON you want to commit to being
-            unable to change later. <code>sdk/src/rules.ts</code> has the
-            exact scheme Verdict&apos;s own Market Studio uses, if you want to
-            match it so your markets show up correctly on Verdict&apos;s
-            Receipt page too.
-          </p>
         </Section>
 
         <Section title="3. Watch it">
@@ -159,6 +215,46 @@ await verdict.commitVote(authority, marketId, commitment);
 // save the salt and your choice somewhere - you need both to reveal
 await verdict.revealVote(authority, marketId, "yes", salt);
 await verdict.settleVote(authority, marketId, bondMint); // claim reward if you voted with the majority`}</Code>
+        </Section>
+
+        <Section title="Troubleshooting">
+          <ul className="list-disc space-y-2 pl-4">
+            <li>
+              <strong>&quot;Config not initialized&quot;</strong> from{" "}
+              <code>createPriceMarket</code>/<code>createOptimisticMarket</code> -
+              only happens if you&apos;ve pointed <code>programId</code> at
+              your own fresh deployment of the Verdict program rather than
+              the shared devnet one. Against Verdict&apos;s own deployment
+              this is already done; you don&apos;t need to call it.
+            </li>
+            <li>
+              <strong>Transaction fails with an account-not-found style
+              error</strong> on create - almost always an unfunded signer.
+              Every creator/proposer/disputer/juror account pays its own
+              rent and fees; airdrop devnet SOL to it first.
+            </li>
+            <li>
+              <strong><code>escalateStale</code> fails</strong> - it only
+              works after <code>end_ts + max_delay_secs</code> has actually
+              passed and no evidence has been submitted yet. Check{" "}
+              <code>getMarket(marketId).status</code> first.
+            </li>
+            <li>
+              <strong>Jury calls rejected</strong> - a juror has to be
+              registered (<code>registerJuror</code>) <em>and</em> approved
+              by the admin (<code>setJurorApproval</code>) before{" "}
+              <code>commitVote</code> will succeed. This MVP uses an
+              allowlist, not open registration (see docs/09-decisions-and-risks.md D7).
+            </li>
+            <li>
+              <strong>Revealed vote doesn&apos;t match the commit</strong> -
+              <code>revealVote</code> recomputes{" "}
+              <code>computeCommitment(marketId, choice, salt, juror)</code>{" "}
+              and checks it against what you committed. Save the exact salt
+              <code>generateSalt()</code> returned; losing it means you
+              can&apos;t reveal.
+            </li>
+          </ul>
         </Section>
 
         <Section title="What this doesn't cover">
