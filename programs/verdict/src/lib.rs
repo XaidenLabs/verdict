@@ -54,6 +54,10 @@ pub mod verdict {
         instructions::price_path::finalize_price(ctx)
     }
 
+    pub fn escalate_stale(ctx: Context<EscalateStale>) -> Result<()> {
+        instructions::price_path::escalate_stale(ctx)
+    }
+
     pub fn propose_outcome(ctx: Context<ProposeOutcome>, outcome: state::Outcome) -> Result<()> {
         instructions::optimistic_path::propose_outcome(ctx, outcome)
     }

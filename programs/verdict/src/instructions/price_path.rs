@@ -122,3 +122,33 @@ pub struct FinalizePrice<'info> {
     )]
     pub vmarket: Account<'info, VerdictMarket>,
 }
+
+/// docs/04-protocol-spec.md "Fallbacks" `escalate_stale`. Permissionless.
+/// A price market with no valid evidence by `end_ts + max_delay_secs` moves
+/// to the optimistic path - `kind` stays `Price` (it's the market's
+/// identity), but `escalated = true` makes every optimistic-path check
+/// (`propose_outcome` etc.) treat it as eligible.
+pub fn escalate_stale(ctx: Context<EscalateStale>) -> Result<()> {
+    let now = Clock::get()?.unix_timestamp;
+    let vmarket = &mut ctx.accounts.vmarket;
+
+    require!(vmarket.kind == MarketKind::Price, VerdictError::WrongMarketKind);
+    require!(vmarket.status == MarketStatus::Created, VerdictError::WrongStatus);
+    require!(
+        now > vmarket.end_ts + vmarket.max_delay_secs,
+        VerdictError::WindowOpen
+    );
+
+    vmarket.escalated = true;
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct EscalateStale<'info> {
+    #[account(
+        mut,
+        seeds = [VMARKET_SEED, vmarket.market_id.to_le_bytes().as_ref()],
+        bump = vmarket.bump,
+    )]
+    pub vmarket: Account<'info, VerdictMarket>,
+}
