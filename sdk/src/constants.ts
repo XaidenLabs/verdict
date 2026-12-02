@@ -16,9 +16,36 @@ export const MPL_TOKEN_METADATA_PROGRAM_ID = new PublicKey(
   "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s",
 );
 
-/** Replace once `anchor keys sync` assigns Verdict's real deployed address. */
-export const VERDICT_PROGRAM_ID_PLACEHOLDER = new PublicKey(
-  "Verd1ct111111111111111111111111111111111111",
+export const SPL_TOKEN_PROGRAM_ID = new PublicKey(
+  "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+);
+
+export const SPL_ASSOCIATED_TOKEN_PROGRAM_ID = new PublicKey(
+  "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+);
+
+/**
+ * Pyth Core receiver (confirmed 2026-12-02 against pyth-crosschain source +
+ * docs.pyth.network/pro/contract-addresses, see docs/06-testing.md).
+ */
+export const PYTH_RECEIVER_PROGRAM_ID = new PublicKey(
+  "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ",
+);
+
+/** SOL/USD (confirmed 2026-12-02 against Pyth's symbols API, see docs/07). */
+export const SOL_USD_FEED_ID = Buffer.from(
+  "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+  "hex",
+);
+
+/**
+ * The deployed Verdict program (see CLAUDE.md Status: this matches
+ * target/deploy/verdict-keypair.json and the program's own `declare_id!`).
+ * Override via the `Verdict` constructor if you're pointed at a different
+ * deployment (e.g. your own devnet redeploy).
+ */
+export const VERDICT_PROGRAM_ID = new PublicKey(
+  "7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ",
 );
 
 /**
@@ -28,10 +55,12 @@ export const VERDICT_PROGRAM_ID_PLACEHOLDER = new PublicKey(
  */
 export const MARKET_ID_OFFSET = 9_000_000_000n;
 
-// Seeds — must match programs/verdict/src/lib.rs and pm-AMM's state.rs exactly.
+// Seeds — must match programs/verdict/src/constants.rs and pm-AMM's state.rs exactly.
 export const SEED_RESOLVER = Buffer.from("resolver");
 export const SEED_VMARKET = Buffer.from("vmarket");
 export const SEED_CONFIG = Buffer.from("config");
+export const SEED_BONDS = Buffer.from("bonds");
+export const SEED_STAKES = Buffer.from("stakes");
 export const SEED_JUROR = Buffer.from("juror");
 export const SEED_VOTE = Buffer.from("vote");
 

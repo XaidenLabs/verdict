@@ -8,11 +8,15 @@ import {
   PM_AMM_SEED_NO_MINT,
   PM_AMM_SEED_VAULT,
   PM_AMM_SEED_YES_MINT,
+  SEED_BONDS,
   SEED_CONFIG,
   SEED_JUROR,
   SEED_RESOLVER,
+  SEED_STAKES,
   SEED_VMARKET,
   SEED_VOTE,
+  SPL_ASSOCIATED_TOKEN_PROGRAM_ID,
+  SPL_TOKEN_PROGRAM_ID,
 } from "./constants.js";
 
 function u64le(value: bigint): Buffer {
@@ -41,6 +45,28 @@ export const pda = {
 
   config(verdictProgramId: PublicKey) {
     return PublicKey.findProgramAddressSync([SEED_CONFIG], verdictProgramId);
+  },
+
+  /** Authority (not a data account) for the bond vault ATA. `[b"bonds"]`. */
+  bondsAuthority(verdictProgramId: PublicKey) {
+    return PublicKey.findProgramAddressSync([SEED_BONDS], verdictProgramId);
+  },
+
+  /** Authority (not a data account) for the stake vault ATA. `[b"stakes"]`. */
+  stakesAuthority(verdictProgramId: PublicKey) {
+    return PublicKey.findProgramAddressSync([SEED_STAKES], verdictProgramId);
+  },
+
+  /**
+   * Associated Token Account address for `owner`/`mint` - used for the bond
+   * and stake vaults (owned by the PDAs above) and for every user's own
+   * bond/stake/reward token account.
+   */
+  associatedTokenAccount(owner: PublicKey, mint: PublicKey) {
+    return PublicKey.findProgramAddressSync(
+      [owner.toBuffer(), SPL_TOKEN_PROGRAM_ID.toBuffer(), mint.toBuffer()],
+      SPL_ASSOCIATED_TOKEN_PROGRAM_ID,
+    )[0];
   },
 
   juror(authority: PublicKey, verdictProgramId: PublicKey) {

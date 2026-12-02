@@ -1,61 +1,215 @@
-import type { Connection } from "@solana/web3.js";
-import { PublicKey } from "@solana/web3.js";
-import { VERDICT_PROGRAM_ID_PLACEHOLDER } from "./constants.js";
+import {
+  PublicKey,
+  Transaction,
+  type Connection,
+  type TransactionInstruction,
+} from "@solana/web3.js";
+
+import { accountDiscriminator, base58Encode } from "./borsh.js";
+import { VERDICT_PROGRAM_ID } from "./constants.js";
+import {
+  createOptimisticMarketIx,
+  createPriceMarketIx,
+  disputeIx,
+  escalateStaleIx,
+  executeSettlementIx,
+  finalizePriceIx,
+  finalizeUndisputedIx,
+  proposeOutcomeIx,
+  registerJurorIx,
+  revealVoteIx,
+  settleVoteIx,
+  setJurorApprovalIx,
+  submitPriceEvidenceIx,
+  tallyIx,
+  commitVoteIx,
+  type Comparator,
+  type CreateOptimisticMarketArgs,
+  type CreatePriceMarketArgs,
+  type Outcome,
+} from "./instructions.js";
+import { decodeVerdictMarket, type VerdictMarket } from "./accounts.js";
+import { pda } from "./pda.js";
 
 export * from "./constants.js";
 export * from "./pda.js";
 export * from "./rules.js";
 export * from "./commitment.js";
+export * from "./borsh.js";
+export * from "./accounts.js";
+export * from "./instructions.js";
 
 export interface VerdictWallet {
   publicKey: PublicKey;
-  signTransaction: <T>(tx: T) => Promise<T>;
+  signTransaction: <T extends Transaction>(tx: T) => Promise<T>;
 }
 
 /**
- * Client skeleton — method bodies land once the Anchor IDL exists
- * (regenerated after every on-chain instruction, per CLAUDE.md's working
- * style). Each throws until then rather than silently no-op'ing, so a
- * caller can't mistake a stub for a real call.
+ * Thin client over the real instruction builders in `instructions.ts`.
+ * No generated Anchor IDL client yet (see CLAUDE.md), so every call here
+ * builds and signs a plain `Transaction` by hand - same account orders the
+ * LiteSVM test suite exercises against the compiled program.
  */
 export class Verdict {
   constructor(
     public readonly connection: Connection,
     public readonly wallet: VerdictWallet,
-    public readonly programId: PublicKey = VERDICT_PROGRAM_ID_PLACEHOLDER,
+    public readonly programId: PublicKey = VERDICT_PROGRAM_ID,
   ) {}
 
-  async createPriceMarket(_args: {
-    question: string;
-    feed: string;
-    comparator: "gt" | "gte" | "lt" | "lte";
-    threshold: number;
-    endTs: number;
-  }): Promise<{ marketId: bigint; pmMarket: PublicKey }> {
-    throw new Error("not implemented: waiting on Verdict IDL (create_price_market)");
+  private async send(ixs: TransactionInstruction[]): Promise<string> {
+    const tx = new Transaction().add(...ixs);
+    tx.feePayer = this.wallet.publicKey;
+    const { blockhash, lastValidBlockHeight } = await this.connection.getLatestBlockhash();
+    tx.recentBlockhash = blockhash;
+    const signed = await this.wallet.signTransaction(tx);
+    const sig = await this.connection.sendRawTransaction(signed.serialize());
+    await this.connection.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight });
+    return sig;
   }
 
-  async createOptimisticMarket(_args: {
-    question: string;
-    resolutionSource: string;
-    endTs: number;
-  }): Promise<{ marketId: bigint; pmMarket: PublicKey }> {
-    throw new Error("not implemented: waiting on Verdict IDL (create_optimistic_market)");
+  /** Reads `Config.id_offset + Config.market_counter` to predict the next `market_id`. */
+  async nextMarketId(): Promise<bigint> {
+    const [config] = pda.config(this.programId);
+    const info = await this.connection.getAccountInfo(config);
+    if (!info) throw new Error("Config not initialized - call initialize_config first");
+    const { decodeConfig } = await import("./accounts.js");
+    const cfg = decodeConfig(info.data);
+    return cfg.idOffset + cfg.marketCounter;
   }
 
-  async settle(_marketId: bigint): Promise<void> {
-    throw new Error("not implemented: waiting on Verdict IDL (settle orchestrator)");
+  async createPriceMarket(args: {
+    creator: PublicKey;
+    collateralMint: PublicKey;
+    endTs: bigint;
+    name: string;
+    feedId: Buffer;
+    comparator: Comparator;
+    threshold: bigint;
+    thresholdExpo: number;
+    maxConfBps: number;
+    maxDelaySecs: bigint;
+    rulesHash: Buffer;
+    resolverRentLamports: bigint;
+  }): Promise<{ marketId: bigint; pmMarket: PublicKey; signature: string }> {
+    const marketId = await this.nextMarketId();
+    const built = this.buildPmAmmAccounts(marketId);
+    const full: CreatePriceMarketArgs = { ...args, marketId, ...built };
+    const ix = createPriceMarketIx(full, this.programId);
+    const signature = await this.send([ix]);
+    return { marketId, pmMarket: built.market, signature };
   }
 
-  async getMarket(_marketId: bigint): Promise<unknown> {
-    throw new Error("not implemented: waiting on Verdict IDL");
+  async createOptimisticMarket(args: {
+    creator: PublicKey;
+    collateralMint: PublicKey;
+    endTs: bigint;
+    name: string;
+    rulesHash: Buffer;
+    resolverRentLamports: bigint;
+  }): Promise<{ marketId: bigint; pmMarket: PublicKey; signature: string }> {
+    const marketId = await this.nextMarketId();
+    const built = this.buildPmAmmAccounts(marketId);
+    const full: CreateOptimisticMarketArgs = { ...args, marketId, ...built };
+    const ix = createOptimisticMarketIx(full, this.programId);
+    const signature = await this.send([ix]);
+    return { marketId, pmMarket: built.market, signature };
   }
 
-  async getReceipt(_marketId: bigint): Promise<unknown> {
-    throw new Error("not implemented: waiting on Verdict IDL");
+  private buildPmAmmAccounts(marketId: bigint) {
+    const [market] = pda.pmMarket(marketId);
+    const [yesMint] = pda.yesMint(market);
+    const [noMint] = pda.noMint(market);
+    const [vault] = pda.vault(market);
+    const [yesMetadata] = pda.metadata(yesMint);
+    const [noMetadata] = pda.metadata(noMint);
+    return { market, yesMint, noMint, vault, yesMetadata, noMetadata };
   }
 
-  async listMarkets(): Promise<unknown[]> {
-    throw new Error("not implemented: waiting on Verdict IDL");
+  async submitPriceEvidence(submitter: PublicKey, marketId: bigint, priceUpdate: PublicKey) {
+    return this.send([submitPriceEvidenceIx(submitter, marketId, priceUpdate, this.programId)]);
+  }
+
+  async finalizePrice(marketId: bigint) {
+    return this.send([finalizePriceIx(marketId, this.programId)]);
+  }
+
+  async escalateStale(marketId: bigint) {
+    return this.send([escalateStaleIx(marketId, this.programId)]);
+  }
+
+  async proposeOutcome(proposer: PublicKey, marketId: bigint, outcome: Outcome, bondMint: PublicKey) {
+    return this.send([proposeOutcomeIx(proposer, marketId, outcome, bondMint, this.programId)]);
+  }
+
+  async dispute(disputer: PublicKey, marketId: bigint, bondMint: PublicKey) {
+    return this.send([disputeIx(disputer, marketId, bondMint, this.programId)]);
+  }
+
+  async finalizeUndisputed(marketId: bigint, proposer: PublicKey, bondMint: PublicKey) {
+    return this.send([finalizeUndisputedIx(marketId, proposer, bondMint, this.programId)]);
+  }
+
+  async registerJuror(authority: PublicKey, stake: bigint, bondMint: PublicKey) {
+    return this.send([registerJurorIx(authority, stake, bondMint, this.programId)]);
+  }
+
+  async setJurorApproval(admin: PublicKey, jurorAuthority: PublicKey, approved: boolean) {
+    return this.send([setJurorApprovalIx(admin, jurorAuthority, approved, this.programId)]);
+  }
+
+  async commitVote(jurorAuthority: PublicKey, marketId: bigint, commitment: Buffer) {
+    return this.send([commitVoteIx(jurorAuthority, marketId, commitment, this.programId)]);
+  }
+
+  async revealVote(jurorAuthority: PublicKey, marketId: bigint, choice: Outcome, salt: Buffer) {
+    return this.send([revealVoteIx(jurorAuthority, marketId, choice, salt, this.programId)]);
+  }
+
+  async tally(marketId: bigint, proposer: PublicKey, disputer: PublicKey, bondMint: PublicKey) {
+    return this.send([tallyIx(marketId, proposer, disputer, bondMint, this.programId)]);
+  }
+
+  async settleVote(jurorAuthority: PublicKey, marketId: bigint, bondMint: PublicKey) {
+    return this.send([settleVoteIx(jurorAuthority, marketId, bondMint, this.programId)]);
+  }
+
+  /**
+   * Pushes a `Finalized` market's `final_outcome` into pm-AMM. Does not try
+   * to auto-drive the earlier phases (submitting price evidence, proposing/
+   * disputing, revealing votes) - those need data or participants this
+   * client doesn't have on its own. Call the specific instruction for
+   * whichever phase `getMarket()` says the market is actually in.
+   */
+  async settle(marketId: bigint): Promise<string> {
+    const market = await this.getMarket(marketId);
+    if (!market) throw new Error(`market ${marketId} not found`);
+    if (market.status !== "finalized") {
+      throw new Error(
+        `market ${marketId} is in status "${market.status}", not "finalized" - ` +
+          `drive it through the price/optimistic/jury path first`,
+      );
+    }
+    return this.send([executeSettlementIx(marketId, market.pmMarket, this.programId)]);
+  }
+
+  async getMarket(marketId: bigint): Promise<VerdictMarket | null> {
+    const [vmarket] = pda.vmarket(marketId, this.programId);
+    const info = await this.connection.getAccountInfo(vmarket);
+    if (!info) return null;
+    return decodeVerdictMarket(info.data);
+  }
+
+  /** Same data as `getMarket`, read as the public settlement receipt. */
+  async getReceipt(marketId: bigint): Promise<VerdictMarket | null> {
+    return this.getMarket(marketId);
+  }
+
+  async listMarkets(): Promise<VerdictMarket[]> {
+    const disc = accountDiscriminator("VerdictMarket");
+    const accounts = await this.connection.getProgramAccounts(this.programId, {
+      filters: [{ memcmp: { offset: 0, bytes: base58Encode(disc) } }],
+    });
+    return accounts.map(({ account }) => decodeVerdictMarket(account.data));
   }
 }
