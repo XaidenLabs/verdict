@@ -18,6 +18,8 @@ struct MarketPdas {
     yes_mint: Pubkey,
     no_mint: Pubkey,
     vault: Pubkey,
+    pool_yes: Pubkey,
+    pool_no: Pubkey,
     yes_metadata: Pubkey,
     no_metadata: Pubkey,
 }
@@ -30,6 +32,8 @@ fn derive_market_pdas(verdict_id: &Pubkey, pm_amm_id: &Pubkey, mpl_id: &Pubkey, 
     let (yes_mint, _) = Pubkey::find_program_address(&[b"yes_mint", market.as_ref()], pm_amm_id);
     let (no_mint, _) = Pubkey::find_program_address(&[b"no_mint", market.as_ref()], pm_amm_id);
     let (vault, _) = Pubkey::find_program_address(&[b"vault", market.as_ref()], pm_amm_id);
+    let (pool_yes, _) = Pubkey::find_program_address(&[b"pool_yes", market.as_ref()], pm_amm_id);
+    let (pool_no, _) = Pubkey::find_program_address(&[b"pool_no", market.as_ref()], pm_amm_id);
     let (yes_metadata, _) =
         Pubkey::find_program_address(&[b"metadata", mpl_id.as_ref(), yes_mint.as_ref()], mpl_id);
     let (no_metadata, _) =
@@ -41,6 +45,8 @@ fn derive_market_pdas(verdict_id: &Pubkey, pm_amm_id: &Pubkey, mpl_id: &Pubkey, 
         yes_mint,
         no_mint,
         vault,
+        pool_yes,
+        pool_no,
         yes_metadata,
         no_metadata,
     }
@@ -63,6 +69,7 @@ fn create_optimistic_market_ix(
     data.extend(enc_string("Did the rocket launch succeed?"));
     data.extend([9u8; 32]);
     data.extend(enc_u64(50_000_000));
+    data.extend(enc_u16(5000)); // initial_price_bps (50/50)
     Instruction {
         program_id: *verdict_id,
         accounts: vec![
@@ -75,6 +82,8 @@ fn create_optimistic_market_ix(
             AccountMeta::new(pdas.yes_mint, false),
             AccountMeta::new(pdas.no_mint, false),
             AccountMeta::new(pdas.vault, false),
+            AccountMeta::new(pdas.pool_yes, false),
+            AccountMeta::new(pdas.pool_no, false),
             AccountMeta::new(pdas.yes_metadata, false),
             AccountMeta::new(pdas.no_metadata, false),
             AccountMeta::new_readonly(*mpl_id, false),

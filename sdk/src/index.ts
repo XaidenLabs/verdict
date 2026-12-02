@@ -98,10 +98,17 @@ export class Verdict {
     maxDelaySecs: bigint;
     rulesHash: Buffer;
     resolverRentLamports: bigint;
+    /** bps, 5000 = 50/50; passed straight through to pm-AMM. Defaults to 5000. */
+    initialPriceBps?: number;
   }): Promise<{ marketId: bigint; pmMarket: PublicKey; signature: string }> {
     const marketId = await this.nextMarketId();
     const built = this.buildPmAmmAccounts(marketId);
-    const full: CreatePriceMarketArgs = { ...args, marketId, ...built };
+    const full: CreatePriceMarketArgs = {
+      ...args,
+      marketId,
+      ...built,
+      initialPriceBps: args.initialPriceBps ?? 5000,
+    };
     const ix = createPriceMarketIx(full, this.programId);
     const signature = await this.send([ix]);
     return { marketId, pmMarket: built.market, signature };
@@ -114,10 +121,17 @@ export class Verdict {
     name: string;
     rulesHash: Buffer;
     resolverRentLamports: bigint;
+    /** bps, 5000 = 50/50; passed straight through to pm-AMM. Defaults to 5000. */
+    initialPriceBps?: number;
   }): Promise<{ marketId: bigint; pmMarket: PublicKey; signature: string }> {
     const marketId = await this.nextMarketId();
     const built = this.buildPmAmmAccounts(marketId);
-    const full: CreateOptimisticMarketArgs = { ...args, marketId, ...built };
+    const full: CreateOptimisticMarketArgs = {
+      ...args,
+      marketId,
+      ...built,
+      initialPriceBps: args.initialPriceBps ?? 5000,
+    };
     const ix = createOptimisticMarketIx(full, this.programId);
     const signature = await this.send([ix]);
     return { marketId, pmMarket: built.market, signature };
@@ -128,9 +142,11 @@ export class Verdict {
     const [yesMint] = pda.yesMint(market);
     const [noMint] = pda.noMint(market);
     const [vault] = pda.vault(market);
+    const [poolYes] = pda.poolYes(market);
+    const [poolNo] = pda.poolNo(market);
     const [yesMetadata] = pda.metadata(yesMint);
     const [noMetadata] = pda.metadata(noMint);
-    return { market, yesMint, noMint, vault, yesMetadata, noMetadata };
+    return { market, yesMint, noMint, vault, poolYes, poolNo, yesMetadata, noMetadata };
   }
 
   async submitPriceEvidence(submitter: PublicKey, marketId: bigint, priceUpdate: PublicKey) {

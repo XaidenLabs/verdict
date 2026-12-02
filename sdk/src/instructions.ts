@@ -121,6 +121,9 @@ interface CreateVerdictMarketCommon {
   yesMint: PublicKey;
   noMint: PublicKey;
   vault: PublicKey;
+  /** pm-AMM's pooled-swap reserves - see docs/09 D16/D17. */
+  poolYes: PublicKey;
+  poolNo: PublicKey;
   yesMetadata: PublicKey;
   noMetadata: PublicKey;
 }
@@ -143,6 +146,8 @@ function createVerdictMarketKeys(
     meta(args.yesMint, false, true),
     meta(args.noMint, false, true),
     meta(args.vault, false, true),
+    meta(args.poolYes, false, true),
+    meta(args.poolNo, false, true),
     meta(args.yesMetadata, false, true),
     meta(args.noMetadata, false, true),
     meta(MPL_TOKEN_METADATA_PROGRAM_ID, false, false),
@@ -164,6 +169,8 @@ export interface CreatePriceMarketArgs extends CreateVerdictMarketCommon {
   maxDelaySecs: bigint;
   rulesHash: Buffer;
   resolverRentLamports: bigint;
+  /** Passed straight through to pm-AMM's `initialize_market` (bps, 5000 = 50/50). */
+  initialPriceBps: number;
 }
 
 export function createPriceMarketIx(
@@ -182,6 +189,7 @@ export function createPriceMarketIx(
     encI64(args.maxDelaySecs),
     encBytes32(args.rulesHash),
     encU64(args.resolverRentLamports),
+    encU16(args.initialPriceBps),
   ]);
 
   return new TransactionInstruction({
@@ -196,6 +204,8 @@ export interface CreateOptimisticMarketArgs extends CreateVerdictMarketCommon {
   name: string;
   rulesHash: Buffer;
   resolverRentLamports: bigint;
+  /** Passed straight through to pm-AMM's `initialize_market` (bps, 5000 = 50/50). */
+  initialPriceBps: number;
 }
 
 export function createOptimisticMarketIx(
@@ -208,6 +218,7 @@ export function createOptimisticMarketIx(
     encString(args.name),
     encBytes32(args.rulesHash),
     encU64(args.resolverRentLamports),
+    encU16(args.initialPriceBps),
   ]);
 
   return new TransactionInstruction({

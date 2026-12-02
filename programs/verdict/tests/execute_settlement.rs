@@ -16,6 +16,8 @@ struct MarketPdas {
     yes_mint: Pubkey,
     no_mint: Pubkey,
     vault: Pubkey,
+    pool_yes: Pubkey,
+    pool_no: Pubkey,
     yes_metadata: Pubkey,
     no_metadata: Pubkey,
 }
@@ -28,6 +30,8 @@ fn derive_market_pdas(verdict_id: &Pubkey, pm_amm_id: &Pubkey, mpl_id: &Pubkey, 
     let (yes_mint, _) = Pubkey::find_program_address(&[b"yes_mint", market.as_ref()], pm_amm_id);
     let (no_mint, _) = Pubkey::find_program_address(&[b"no_mint", market.as_ref()], pm_amm_id);
     let (vault, _) = Pubkey::find_program_address(&[b"vault", market.as_ref()], pm_amm_id);
+    let (pool_yes, _) = Pubkey::find_program_address(&[b"pool_yes", market.as_ref()], pm_amm_id);
+    let (pool_no, _) = Pubkey::find_program_address(&[b"pool_no", market.as_ref()], pm_amm_id);
     let (yes_metadata, _) =
         Pubkey::find_program_address(&[b"metadata", mpl_id.as_ref(), yes_mint.as_ref()], mpl_id);
     let (no_metadata, _) =
@@ -39,6 +43,8 @@ fn derive_market_pdas(verdict_id: &Pubkey, pm_amm_id: &Pubkey, mpl_id: &Pubkey, 
         yes_mint,
         no_mint,
         vault,
+        pool_yes,
+        pool_no,
         yes_metadata,
         no_metadata,
     }
@@ -61,6 +67,7 @@ fn create_optimistic_market_ix(
     data.extend(enc_string("Did the rocket launch succeed?"));
     data.extend([9u8; 32]);
     data.extend(enc_u64(50_000_000));
+    data.extend(enc_u16(5000)); // initial_price_bps (50/50)
 
     Instruction {
         program_id: *verdict_id,
@@ -74,6 +81,8 @@ fn create_optimistic_market_ix(
             AccountMeta::new(pdas.yes_mint, false),
             AccountMeta::new(pdas.no_mint, false),
             AccountMeta::new(pdas.vault, false),
+            AccountMeta::new(pdas.pool_yes, false),
+            AccountMeta::new(pdas.pool_no, false),
             AccountMeta::new(pdas.yes_metadata, false),
             AccountMeta::new(pdas.no_metadata, false),
             AccountMeta::new_readonly(*mpl_id, false),
@@ -207,11 +216,14 @@ fn execute_settlement_resolves_pm_amm_market_and_sets_settled() {
     assert_eq!(vmarket_data[STATUS_OFFSET], 6, "vmarket status must be Settled");
 
     let market_data = svm.get_account(&pdas.market).unwrap().data;
-    // pm-AMM Market: discriminator(8) authority(32) market_id(8) collateral_mint(32)
-    // yes_mint(32) no_mint(32) vault(32) start_ts(8) end_ts(8) l_zero(16) reserve_yes(16)
-    // reserve_no(16) last_accrual_ts(8) cum_yes_per_share(16) cum_no_per_share(16)
-    // total_yes_distributed(8) total_no_distributed(8) total_lp_shares(16) resolved(1) winning_side(1)
-    let resolved_offset = 8 + 32 + 8 + 32 + 32 + 32 + 32 + 8 + 8 + 16 + 16 + 16 + 8 + 16 + 16 + 8 + 8 + 16;
+    // pm-AMM's Market struct grew by 64 bytes in the pooled-AMM ("Sprint 20")
+    // update this crate's pinned 3faa955 commit doesn't have (see docs/09
+    // D16/D17) - likely pool_yes/pool_no reserve accounting fields. The old
+    // field-by-field offset comment no longer matches; this offset is
+    // confirmed empirically against the live devnet program instead: create
+    // a real market there, call resolve_market directly, and diff the
+    // account bytes before/after to find which byte flips.
+    let resolved_offset = 376;
     assert_eq!(market_data[resolved_offset], 1, "pm-AMM market must be resolved");
     assert_eq!(market_data[resolved_offset + 1], 1, "winning_side must be Yes");
 

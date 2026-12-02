@@ -1,6 +1,7 @@
 use anchor_lang::prelude::*;
+use anchor_lang::solana_program::instruction::{AccountMeta, Instruction};
+use anchor_lang::solana_program::program::invoke_signed;
 use anchor_lang::system_program::{self, Transfer};
-use pm_amm::cpi::accounts::InitializeMarket;
 use pm_amm::program::PmAmm;
 
 use crate::constants::{CONFIG_SEED, RESOLVER_SEED, VMARKET_SEED};
@@ -20,6 +21,8 @@ pub struct CreatePriceMarketArgs {
     pub max_delay_secs: i64,
     pub rules_hash: [u8; 32],
     pub resolver_rent_lamports: u64,
+    /// Passed straight through to pm-AMM's `initialize_market` (bps, 5000 = 50/50).
+    pub initial_price_bps: u16,
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone)]
@@ -28,6 +31,8 @@ pub struct CreateOptimisticMarketArgs {
     pub name: String,
     pub rules_hash: [u8; 32],
     pub resolver_rent_lamports: u64,
+    /// Passed straight through to pm-AMM's `initialize_market` (bps, 5000 = 50/50).
+    pub initial_price_bps: u16,
 }
 
 fn validate_common(end_ts: i64, name: &str, now: i64) -> Result<()> {
@@ -72,7 +77,14 @@ pub fn create_price_market(ctx: Context<CreateVerdictMarket>, args: CreatePriceM
 
     ctx.accounts.config.market_counter += 1;
 
-    create_pm_amm_market(&ctx, market_id, args.end_ts, args.name, args.resolver_rent_lamports)?;
+    create_pm_amm_market(
+        &ctx,
+        market_id,
+        args.end_ts,
+        args.name,
+        args.initial_price_bps,
+        args.resolver_rent_lamports,
+    )?;
 
     emit!(MarketCreated {
         market_id,
@@ -100,7 +112,14 @@ pub fn create_optimistic_market(
 
     ctx.accounts.config.market_counter += 1;
 
-    create_pm_amm_market(&ctx, market_id, args.end_ts, args.name, args.resolver_rent_lamports)?;
+    create_pm_amm_market(
+        &ctx,
+        market_id,
+        args.end_ts,
+        args.name,
+        args.initial_price_bps,
+        args.resolver_rent_lamports,
+    )?;
 
     emit!(MarketCreated {
         market_id,
@@ -179,11 +198,21 @@ fn init_vmarket(
 /// as authority (docs/02-pm-amm-integration.md). Identical to
 /// `instructions::create_market` (Day 1), just driven by a market_id derived
 /// from `Config` instead of a caller-supplied one.
+///
+/// Hand-built instead of `pm_amm::cpi::initialize_market` (the generated CPI
+/// binding): the `pm_amm` path dependency here is pinned to commit 3faa955,
+/// but the devnet-deployed pm-AMM binary is newer and not on that commit's
+/// branch - it takes a 4th `initial_price_bps: u16` arg and two more
+/// accounts (`pool_yes`, `pool_no`), confirmed empirically against the real
+/// devnet program (see docs/09-decisions-and-risks.md D16) since no matching
+/// source is publicly available to regenerate the CPI bindings from.
+#[allow(clippy::too_many_arguments)]
 fn create_pm_amm_market(
     ctx: &Context<CreateVerdictMarket>,
     market_id: u64,
     end_ts: i64,
     name: String,
+    initial_price_bps: u16,
     resolver_rent_lamports: u64,
 ) -> Result<()> {
     let a = &ctx.accounts;
@@ -199,27 +228,58 @@ fn create_pm_amm_market(
         resolver_rent_lamports,
     )?;
 
+    use sha2::{Digest, Sha256};
+    let discriminator = Sha256::digest(b"global:initialize_market");
+
+    let mut data = Vec::with_capacity(8 + 8 + 8 + 4 + name.len() + 2);
+    data.extend_from_slice(&discriminator[..8]);
+    data.extend_from_slice(&market_id.to_le_bytes());
+    data.extend_from_slice(&end_ts.to_le_bytes());
+    data.extend_from_slice(&(name.len() as u32).to_le_bytes());
+    data.extend_from_slice(name.as_bytes());
+    data.extend_from_slice(&initial_price_bps.to_le_bytes());
+
+    let accounts = vec![
+        AccountMeta::new(a.resolver.key(), true),
+        AccountMeta::new(a.market.key(), false),
+        AccountMeta::new_readonly(a.collateral_mint.key(), false),
+        AccountMeta::new(a.yes_mint.key(), false),
+        AccountMeta::new(a.no_mint.key(), false),
+        AccountMeta::new(a.vault.key(), false),
+        AccountMeta::new(a.pool_yes.key(), false),
+        AccountMeta::new(a.pool_no.key(), false),
+        AccountMeta::new(a.yes_metadata.key(), false),
+        AccountMeta::new(a.no_metadata.key(), false),
+        AccountMeta::new_readonly(a.token_metadata_program.key(), false),
+        AccountMeta::new_readonly(a.system_program.key(), false),
+        AccountMeta::new_readonly(a.token_program.key(), false),
+        AccountMeta::new_readonly(a.rent.key(), false),
+    ];
+    let ix = Instruction { program_id: a.pm_amm_program.key(), accounts, data };
+
     let id = market_id.to_le_bytes();
     let seeds: &[&[u8]] = &[RESOLVER_SEED, &id, &[ctx.bumps.resolver]];
-    let cpi = CpiContext::new_with_signer(
-        a.pm_amm_program.key(),
-        InitializeMarket {
-            authority: a.resolver.to_account_info(),
-            market: a.market.to_account_info(),
-            collateral_mint: a.collateral_mint.to_account_info(),
-            yes_mint: a.yes_mint.to_account_info(),
-            no_mint: a.no_mint.to_account_info(),
-            vault: a.vault.to_account_info(),
-            yes_metadata: a.yes_metadata.to_account_info(),
-            no_metadata: a.no_metadata.to_account_info(),
-            token_metadata_program: a.token_metadata_program.to_account_info(),
-            system_program: a.system_program.to_account_info(),
-            token_program: a.token_program.to_account_info(),
-            rent: a.rent.to_account_info(),
-        },
-        std::slice::from_ref(&seeds),
-    );
-    pm_amm::cpi::initialize_market(cpi, market_id, end_ts, name)
+    invoke_signed(
+        &ix,
+        &[
+            a.resolver.to_account_info(),
+            a.market.to_account_info(),
+            a.collateral_mint.to_account_info(),
+            a.yes_mint.to_account_info(),
+            a.no_mint.to_account_info(),
+            a.vault.to_account_info(),
+            a.pool_yes.to_account_info(),
+            a.pool_no.to_account_info(),
+            a.yes_metadata.to_account_info(),
+            a.no_metadata.to_account_info(),
+            a.token_metadata_program.to_account_info(),
+            a.system_program.to_account_info(),
+            a.token_program.to_account_info(),
+            a.rent.to_account_info(),
+        ],
+        &[seeds],
+    )?;
+    Ok(())
 }
 
 #[derive(Accounts)]
@@ -261,6 +321,14 @@ pub struct CreateVerdictMarket<'info> {
     /// CHECK: validated by pm-AMM
     #[account(mut)]
     pub vault: UncheckedAccount<'info>,
+    /// CHECK: validated by pm-AMM. pm-AMM's own YES-token pool reserve for
+    /// its pooled swap feature - not part of the pm_amm crate at the commit
+    /// this crate is pinned to (see D16); its seeds are `[b"pool_yes", market]`.
+    #[account(mut)]
+    pub pool_yes: UncheckedAccount<'info>,
+    /// CHECK: validated by pm-AMM. Seeds `[b"pool_no", market]` - see `pool_yes`.
+    #[account(mut)]
+    pub pool_no: UncheckedAccount<'info>,
     /// CHECK: validated by pm-AMM
     #[account(mut)]
     pub yes_metadata: UncheckedAccount<'info>,

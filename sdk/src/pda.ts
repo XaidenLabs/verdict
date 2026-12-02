@@ -113,6 +113,24 @@ export const pda = {
     );
   },
 
+  /**
+   * pm-AMM's pooled-swap reserve accounts (see docs/09 D16/D17 - added to the
+   * live devnet program after this repo's pinned pm-AMM commit).
+   */
+  poolYes(pmMarket: PublicKey, pmAmmProgramId: PublicKey = PM_AMM_PROGRAM_ID) {
+    return PublicKey.findProgramAddressSync(
+      [Buffer.from("pool_yes"), pmMarket.toBuffer()],
+      pmAmmProgramId,
+    );
+  },
+
+  poolNo(pmMarket: PublicKey, pmAmmProgramId: PublicKey = PM_AMM_PROGRAM_ID) {
+    return PublicKey.findProgramAddressSync(
+      [Buffer.from("pool_no"), pmMarket.toBuffer()],
+      pmAmmProgramId,
+    );
+  },
+
   lpPosition(
     pmMarket: PublicKey,
     owner: PublicKey,
