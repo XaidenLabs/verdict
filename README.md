@@ -42,7 +42,7 @@ edits its on-chain code, only calls it via CPI (see `docs/09` decision D2).
 - **On-chain program** (Anchor, Rust): every instruction in `docs/04-protocol-spec.md`
   — config, both market-creation paths, the Pyth price path, the optimistic
   bonded-proposal path, the full commit-reveal jury path, and settlement —
-  **43 LiteSVM tests, all green, zero compiler warnings**, run against the
+  **42 LiteSVM tests, all green, zero compiler warnings**, run against the
   real compiled pm-AMM binary (not a mock).
 - **TypeScript SDK** (`@verdict/sdk`): real `TransactionInstruction` builders
   and account decoders for all 16 instructions, PDA derivation, the canonical
@@ -113,7 +113,7 @@ Full toolchain notes (platform-tools version pinning, the exact
 
 ## Tests
 
-**43 LiteSVM integration tests**, covering every instruction and its
+**42 LiteSVM integration tests**, covering every instruction and its
 documented error cases (`docs/06-testing.md` has the full checklist), plus
 native unit tests for the Pyth price-rescaling math. Run them with:
 

@@ -60,7 +60,10 @@ smoke test uses real Hermes updates.
 - [x] execute only when Finalized; twice → error
 - [x] CU used recorded (docs/03-architecture.md)
 
-42 tests, all passing, zero warnings, as of the `escalate_stale` commit.
+42 tests, all passing, zero warnings (verified 2026-12-02 via
+`cargo test -p verdict`). `execute_settlement_resolves_pm_amm_market_and_sets_settled`
+also asserts a second call on an already-`Settled` market fails - folded into
+that test rather than a separate one.
 
 **Upstream PR (P1)**: port the lifecycle test into pm-AMM's own repo as a
 resolve → claim test they currently lack.
