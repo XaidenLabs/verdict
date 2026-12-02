@@ -1,6 +1,10 @@
 import { SiteHeader } from "@/components/site-header";
 import { MarketDetail } from "./market-detail";
 
+// This page renders live on-chain state (wallet connection, real-time market
+// status) via a client component - it can't be statically prerendered.
+export const instant = false;
+
 export default async function MarketPage({
   params,
 }: {

@@ -1,6 +1,9 @@
 import { SiteHeader } from "@/components/site-header";
 import { ReceiptView } from "./receipt-view";
 
+// Reads live on-chain state client-side - can't be statically prerendered.
+export const instant = false;
+
 export default async function ReceiptPage({
   params,
 }: {
