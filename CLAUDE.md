@@ -154,6 +154,11 @@ cd ../../../verdict/programs/verdict && $PM_AMM_CARGO_BUILD_SBF
 solana program dump -u m metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s fixtures/mpl_token_metadata.so
 
 cargo test -p verdict --test day1_integration -- --nocapture   # LiteSVM test (runs on the host, not through cargo-build-sbf)
+
+# After any change to sdk/src/*: rebuild the SDK, then regenerate and
+# reinstall the tarball app/ uses (see docs/09 D15 for why it's a tarball,
+# not `file:../sdk` - Turbopack won't resolve a symlink that escapes app/):
+cd sdk && npm run build && npm pack --pack-destination . && cd ../app && npm install ../sdk/verdict-sdk-0.0.1.tgz
 ```
 
 ## Docs index
