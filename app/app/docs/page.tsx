@@ -34,7 +34,7 @@ export default function DocsPage() {
         <p className="mt-2 max-w-xl text-muted-foreground">
           Any Solana program with an authority-based resolve function can plug
           in the same way pm-AMM does. This page is everything you need to
-          create, watch, and settle a market from <code>@verdict/sdk</code> -
+          create, watch, and settle a market from <code>@verdict-protocol/sdk</code> -
           no Anchor IDL client, just a thin wrapper over real transactions.
         </p>
 
@@ -60,7 +60,7 @@ cd ../your-app && npm install ../verdict/sdk/verdict-sdk-0.0.1.tgz`}</Code>
             <code>Keypair</code>-backed signer, whatever you have.
           </p>
           <Code>{`import { Connection } from "@solana/web3.js";
-import { Verdict } from "@verdict/sdk";
+import { Verdict } from "@verdict-protocol/sdk";
 
 const verdict = new Verdict(
   new Connection("https://api.devnet.solana.com", "confirmed"),
@@ -152,7 +152,7 @@ await verdict.tally(marketId, proposer, disputer, bondMint);`}</Code>
           <Code>{`await verdict.registerJuror(authority, stakeAmount, bondMint);
 // admin must then call setJurorApproval - MVP allowlist, see docs/09 D7
 
-import { generateSalt, computeCommitment } from "@verdict/sdk";
+import { generateSalt, computeCommitment } from "@verdict-protocol/sdk";
 const salt = generateSalt();
 const commitment = computeCommitment(marketId, "yes", salt, authority);
 await verdict.commitVote(authority, marketId, commitment);
@@ -164,7 +164,7 @@ await verdict.settleVote(authority, marketId, bondMint); // claim reward if you 
         <Section title="What this doesn't cover">
           <p>
             Trading YES/NO shares happens on pm-AMM directly, via its own
-            swap instruction - that&apos;s outside <code>@verdict/sdk</code>,
+            swap instruction - that&apos;s outside <code>@verdict-protocol/sdk</code>,
             which is intentionally CPI-scoped to resolution only.
           </p>
         </Section>

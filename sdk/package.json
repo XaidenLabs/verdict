@@ -1,5 +1,5 @@
 {
-  "name": "@verdict/sdk",
+  "name": "@verdict-protocol/sdk",
   "version": "0.1.0",
   "description": "Resolve your prediction market in 5 lines. TypeScript client for the Verdict resolution layer on Solana.",
   "type": "module",

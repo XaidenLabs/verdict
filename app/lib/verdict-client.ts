@@ -1,5 +1,5 @@
 import { Connection, PublicKey, type Transaction } from "@solana/web3.js";
-import { Verdict, type VerdictWallet, type Config, decodeConfig, pda, VERDICT_PROGRAM_ID } from "@verdict/sdk";
+import { Verdict, type VerdictWallet, type Config, decodeConfig, pda, VERDICT_PROGRAM_ID } from "@verdict-protocol/sdk";
 import { DEVNET_RPC_ENDPOINT } from "./solana";
 
 /**

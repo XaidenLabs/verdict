@@ -86,7 +86,7 @@ edits its on-chain code, only calls it via CPI (see `docs/09` decision D2).
   bonded-proposal path, the full commit-reveal jury path, and settlement —
   **43 LiteSVM tests, all green, zero compiler warnings**, run against the
   real compiled pm-AMM binary (not a mock).
-- **TypeScript SDK** (`@verdict/sdk`): real `TransactionInstruction` builders
+- **TypeScript SDK** (`@verdict-protocol/sdk`): real `TransactionInstruction` builders
   and account decoders for all 16 instructions, PDA derivation, the canonical
   rules-hashing scheme, and the jury commit-reveal scheme — every byte layout
   matches what the Rust tests already proved against the deployed program.
@@ -120,7 +120,7 @@ edits its on-chain code, only calls it via CPI (see `docs/09` decision D2).
 ```
 verdict/
   programs/verdict/   Anchor program (Rust) - state, instructions, LiteSVM tests
-  sdk/                 @verdict/sdk - TypeScript client (instruction builders, PDAs, hashing)
+  sdk/                 @verdict-protocol/sdk - TypeScript client (instruction builders, PDAs, hashing)
   app/                 Next.js frontend
   docs/                Specs: architecture, protocol spec, build plan, decisions
   fixtures/            Compiled pm_amm.so and mpl_token_metadata.so used by the tests

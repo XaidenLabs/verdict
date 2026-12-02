@@ -8,7 +8,7 @@ import {
   type Choice,
   type Config,
   type Juror,
-} from "@verdict/sdk";
+} from "@verdict-protocol/sdk";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

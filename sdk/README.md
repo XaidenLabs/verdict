@@ -1,4 +1,4 @@
-# @verdict/sdk
+# @verdict-protocol/sdk
 
 TypeScript client for [Verdict](../README.md), a program-enforced resolution
 layer for prediction markets on Solana. Plugs into any market program with an
@@ -12,14 +12,14 @@ disputer, or juror needs, nothing more.
 ## Install
 
 ```bash
-npm install @verdict/sdk
+npm install @verdict-protocol/sdk
 ```
 
 ## Quickstart
 
 ```ts
 import { Connection } from "@solana/web3.js";
-import { Verdict, SOL_USD_FEED_ID, MOCK_USDC_MINT_DEVNET } from "@verdict/sdk";
+import { Verdict, SOL_USD_FEED_ID, MOCK_USDC_MINT_DEVNET } from "@verdict-protocol/sdk";
 
 const verdict = new Verdict(
   new Connection("https://api.devnet.solana.com", "confirmed"),

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
-import type { VerdictMarket } from "@verdict/sdk";
+import type { VerdictMarket } from "@verdict-protocol/sdk";
 import { Textarea } from "@/components/ui/textarea";
 import { readOnlyVerdictClient } from "@/lib/verdict-client";
 

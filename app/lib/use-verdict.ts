@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { Verdict, type VerdictWallet } from "@verdict/sdk";
+import { Verdict, type VerdictWallet } from "@verdict-protocol/sdk";
 
 /** Returns a `Verdict` client wired to the connected wallet, or `null` if none is connected. */
 export function useVerdict(): Verdict | null {

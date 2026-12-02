@@ -1,11 +1,11 @@
 # 07 — SDK and frontend
 
-## SDK (`sdk/`, package `@verdict/sdk`)
+## SDK (`sdk/`, package `@verdict-protocol/sdk`)
 
 TypeScript, built on the Anchor-generated Verdict IDL + pm-AMM IDL.
 
 ```ts
-import { Verdict } from "@verdict/sdk";
+import { Verdict } from "@verdict-protocol/sdk";
 
 const verdict = new Verdict(connection, wallet); // devnet defaults
 

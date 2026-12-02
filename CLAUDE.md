@@ -97,7 +97,7 @@ verdict/
                                  tests inside the package directory.
   fixtures/                  ← pm_amm.so, mpl_token_metadata.so (real compiled/dumped binaries)
   idls/pm_amm.json
-  sdk/                       ← @verdict/sdk (TypeScript) — scaffolded
+  sdk/                       ← @verdict-protocol/sdk (TypeScript) — scaffolded
   app/                       ← Next.js frontend — scaffolded, landing + changelog + studio live
   docs/                      ← specs (source of truth)
 ```
@@ -205,7 +205,7 @@ cd sdk && npm run build && npm pack --pack-destination . && cd ../app && npm ins
       round (D11) - see docs/09 for both.
       `programs/verdict/src/` is split into `state.rs` / `errors.rs` /
       `constants.rs` / `events.rs` / `pyth.rs` / `instructions/*.rs`.
-- [x] **SDK complete against the real program.** `@verdict/sdk` has real
+- [x] **SDK complete against the real program.** `@verdict-protocol/sdk` has real
       `TransactionInstruction` builders and account decoders for all 16
       instructions (`sdk/src/instructions.ts`, `accounts.ts`), PDA helpers,
       canonical rules hashing, and the jury commit-reveal scheme - every

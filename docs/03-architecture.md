@@ -6,7 +6,7 @@
 ┌──────────────────────────── Frontend (Next.js) ────────────────────────────┐
 │ Market Studio │ Market page (trade via pm-AMM) │ Juror app │ Receipts │ Docs │
 └───────┬───────────────────────────┬─────────────────────────┬──────────────┘
-        │ @verdict/sdk (TS)         │ pm-AMM IDL client        │ Hermes (Pyth)
+        │ @verdict-protocol/sdk (TS)         │ pm-AMM IDL client        │ Hermes (Pyth)
 ┌───────▼──────────────┐   CPI   ┌──▼──────────────┐         ┌─▼─────────────┐
 │ Verdict program      │────────▶│ pm-AMM program  │         │ Pyth receiver │
 │ rules, evidence,     │         │ trading, LP,    │         │ PriceUpdateV2 │

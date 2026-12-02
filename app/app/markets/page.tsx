@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { readOnlyVerdictClient } from "@/lib/verdict-client";
-import type { VerdictMarket } from "@verdict/sdk";
+import type { VerdictMarket } from "@verdict-protocol/sdk";
 
 const STATUS_LABEL: Record<VerdictMarket["status"], string> = {
   created: "Open",
