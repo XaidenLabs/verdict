@@ -11,7 +11,7 @@ pub mod state;
 
 use instructions::*;
 
-declare_id!("Verd1ct111111111111111111111111111111111111");
+declare_id!("7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ");
 
 #[program]
 pub mod verdict {

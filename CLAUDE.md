@@ -202,9 +202,13 @@ cargo test -p verdict --test day1_integration -- --nocapture   # LiteSVM test (r
       `constants.rs` / `events.rs` / `pyth.rs` / `instructions/*.rs`.
 - [ ] Devnet deploy — **not done; this is Alfred's step**, along with the
       final devnet smoke test. `verdict.so` builds clean
-      (`target/deploy/verdict.so`); program keypair is a placeholder
-      (`declare_id!("Verd1ct...")`) and needs `anchor keys sync` or a manual
-      keypair + matching `declare_id!` before deploying.
+      (`target/deploy/verdict.so`), with a real program ID already wired up
+      everywhere (`declare_id!`, `Anchor.toml`, the test suite):
+      `7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ`, matching the keypair at
+      `target/deploy/verdict-keypair.json`. To deploy:
+      `solana program deploy target/deploy/verdict.so --program-id target/deploy/verdict-keypair.json -u devnet`
+      (fund that keypair's address with devnet SOL first - program deploys
+      aren't cheap, budget a few SOL).
 - [ ] SDK published in repo — scaffolded (PDA helpers, rules hashing,
       commit-reveal helper matching the real on-chain scheme), client
       methods are typed stubs until there's a devnet program ID to point at

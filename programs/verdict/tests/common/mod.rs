@@ -18,7 +18,7 @@ use std::str::FromStr;
 
 pub const PM_AMM_ID: &str = "8V872cTKfH1gC5zBvQhrQN2DXSmRNokPPjPsBE46MZNj";
 pub const MPL_TOKEN_METADATA_ID: &str = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s";
-pub const VERDICT_ID: &str = "Verd1ct111111111111111111111111111111111111";
+pub const VERDICT_ID: &str = "7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ";
 pub const SPL_TOKEN_ID: &str = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 /// Pyth Core receiver (confirmed 2026-12-02, see docs/06-testing.md).
 pub const PYTH_RECEIVER_ID: &str = "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ";

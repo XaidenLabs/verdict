@@ -8,10 +8,10 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-verdict = "Verd1ct111111111111111111111111111111111111"
+verdict = "7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ"
 
 [programs.devnet]
-verdict = "Verd1ct111111111111111111111111111111111111"
+verdict = "7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ"
 
 [provider]
 cluster = "devnet"
