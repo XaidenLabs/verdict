@@ -170,6 +170,7 @@ fn init_vmarket(
     vmarket.final_outcome = Outcome::Yes;
     vmarket.finalized_at = 0;
     vmarket.settled_at = 0;
+    vmarket.reward_per_juror = 0;
     // vmarket.resolver_bump and vmarket.bump are set by callers (bump comes
     // from the vmarket PDA's own init, resolver_bump from the resolver PDA).
 }

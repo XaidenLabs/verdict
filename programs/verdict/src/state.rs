@@ -121,4 +121,35 @@ pub struct VerdictMarket {
     pub settled_at: i64,
 
     pub bump: u8,
+
+    /// Set by `tally` when the jury decides the dispute, consumed by
+    /// `settle_vote` (docs/04 "split equally among them"). Zero when the
+    /// market was decided without a vote split (quorum not met or a tie).
+    pub reward_per_juror: u64,
+}
+
+/// PDA `[b"juror", authority]` (docs/03-architecture.md).
+#[account]
+#[derive(InitSpace)]
+pub struct Juror {
+    pub authority: Pubkey,
+    pub stake: u64,
+    pub active_disputes: u16,
+    /// MVP allowlist (docs/04): false until `set_juror_approval` turns it on.
+    pub approved: bool,
+    pub votes_cast: u32,
+    pub slashed_total: u64,
+    pub bump: u8,
+}
+
+/// PDA `[b"vote", vmarket, juror]` (docs/03-architecture.md). No stored bump:
+/// accessed rarely enough per vote that recomputing it canonically each call
+/// is cheap, and it keeps this account exactly the fields docs/03 lists.
+#[account]
+#[derive(InitSpace)]
+pub struct Vote {
+    pub commitment: [u8; 32],
+    pub revealed: bool,
+    pub choice: Option<Outcome>,
+    pub settled: bool,
 }

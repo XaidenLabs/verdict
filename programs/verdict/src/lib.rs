@@ -69,4 +69,28 @@ pub mod verdict {
     pub fn execute_settlement(ctx: Context<ExecuteSettlement>) -> Result<()> {
         instructions::execute_settlement::execute_settlement(ctx)
     }
+
+    pub fn register_juror(ctx: Context<RegisterJuror>, stake: u64) -> Result<()> {
+        instructions::jury::register_juror(ctx, stake)
+    }
+
+    pub fn set_juror_approval(ctx: Context<SetJurorApproval>, approved: bool) -> Result<()> {
+        instructions::jury::set_juror_approval(ctx, approved)
+    }
+
+    pub fn commit_vote(ctx: Context<CommitVote>, commitment: [u8; 32]) -> Result<()> {
+        instructions::jury::commit_vote(ctx, commitment)
+    }
+
+    pub fn reveal_vote(ctx: Context<RevealVote>, choice: state::Outcome, salt: [u8; 32]) -> Result<()> {
+        instructions::jury::reveal_vote(ctx, choice, salt)
+    }
+
+    pub fn tally(ctx: Context<Tally>) -> Result<()> {
+        instructions::jury::tally(ctx)
+    }
+
+    pub fn settle_vote(ctx: Context<SettleVote>) -> Result<()> {
+        instructions::jury::settle_vote(ctx)
+    }
 }

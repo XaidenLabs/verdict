@@ -27,4 +27,6 @@ pub enum VerdictError {
     NothingToClaim,
     MathOverflow,
     InvalidConfigParams,
+    AlreadyRevealed,
+    Unauthorized,
 }

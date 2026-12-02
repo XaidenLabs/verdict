@@ -215,6 +215,17 @@ pub fn enc_i32(v: i32) -> [u8; 4] {
     v.to_le_bytes()
 }
 
+/// Matches `jury::compute_commitment` on-chain exactly (docs/04):
+/// sha256(market_id_le || choice_u8 || salt[32] || juror_pubkey).
+pub fn compute_commitment(market_id: u64, choice_yes: bool, salt: &[u8; 32], juror: &Pubkey) -> [u8; 32] {
+    let mut hasher = Sha256::new();
+    hasher.update(market_id.to_le_bytes());
+    hasher.update([if choice_yes { 0 } else { 1 }]);
+    hasher.update(salt);
+    hasher.update(juror.as_ref());
+    hasher.finalize().into()
+}
+
 pub fn account_discriminator(name: &str) -> [u8; 8] {
     let digest = Sha256::digest(format!("account:{name}").as_bytes());
     let mut d = [0u8; 8];

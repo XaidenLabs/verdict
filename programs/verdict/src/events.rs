@@ -47,3 +47,16 @@ pub struct MarketSettled {
     pub outcome: Outcome,
     pub rules_hash: [u8; 32],
 }
+
+#[event]
+pub struct VoteCommitted {
+    pub market_id: u64,
+    pub juror: Pubkey,
+}
+
+#[event]
+pub struct VoteRevealed {
+    pub market_id: u64,
+    pub juror: Pubkey,
+    pub choice: Outcome,
+}
