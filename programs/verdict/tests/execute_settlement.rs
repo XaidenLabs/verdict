@@ -214,6 +214,11 @@ fn execute_settlement_resolves_pm_amm_market_and_sets_settled() {
     let resolved_offset = 8 + 32 + 8 + 32 + 32 + 32 + 32 + 8 + 8 + 16 + 16 + 16 + 8 + 16 + 16 + 8 + 8 + 16;
     assert_eq!(market_data[resolved_offset], 1, "pm-AMM market must be resolved");
     assert_eq!(market_data[resolved_offset + 1], 1, "winning_side must be Yes");
+
+    // Calling it again must fail: status is now Settled, not Finalized.
+    svm.expire_blockhash();
+    let ix = execute_settlement_ix(&progs.verdict_id, &pdas.vmarket, &pdas.resolver, &pdas.market, &progs.pm_amm_id);
+    send_expect_err(&mut svm, &[ix], &creator, &[]);
 }
 
 #[test]

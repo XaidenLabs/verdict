@@ -26,36 +26,41 @@ smoke test uses real Hermes updates.
 
 ## Required tests
 
-**Integration (Day 1)**
-- [ ] create via CPI → `pm_market.authority == resolver PDA`
-- [ ] resolve before end → error; third-party resolve on pm-AMM → `Unauthorized`
-- [ ] full lifecycle → claim_winnings pays YES holder
+**Integration (Day 1)** — `tests/day1_integration.rs`
+- [x] create via CPI → `pm_market.authority == resolver PDA`
+- [x] resolve before end → error; third-party resolve on pm-AMM → `Unauthorized`
+- [x] full lifecycle → claim_winnings pays YES holder
 
-**Creation**
-- [ ] end_ts too soon, bad name, bad price rules → errors
-- [ ] counter increments, ids are unique, rules_hash stored
+**Creation** — `tests/create_verdict_market.rs`
+- [x] end_ts too soon, bad name, bad price rules → errors
+- [x] counter increments, ids are unique, rules_hash stored
 
-**Price path**
-- [ ] evidence before end_ts → `NotExpired`
-- [ ] wrong feed / unverified / out-of-range publish time / wide conf → errors
-- [ ] later evidence after first → `NotEarlier`; earlier evidence replaces
-- [ ] finalize before window → `WindowOpen`; after → correct outcome for Gt/Gte/Lt/Lte incl. equality
-- [ ] exponent rescaling (feed expo −8 vs threshold expo −2)
+**Price path** — `tests/price_path.rs`, `tests/escalate_stale.rs`
+- [x] evidence before end_ts → `NotExpired`
+- [x] wrong feed / unverified / out-of-range publish time / wide conf → errors
+- [x] later evidence after first → `NotEarlier`; earlier evidence replaces
+- [x] finalize before window → `WindowOpen`; after → correct outcome for Gt/Gte/Lt/Lte incl. equality
+- [x] exponent rescaling (feed expo −8 vs threshold expo −2)
+- [x] stale price market escalates after `max_delay_secs`; rejects escalating too early
 
-**Optimistic path**
-- [ ] propose before end → error; bond moved
-- [ ] undisputed finalize refunds bond
-- [ ] self-dispute rejected; dispute after window rejected
+**Optimistic path** — `tests/optimistic_path.rs`
+- [x] propose before end → error; bond moved
+- [x] undisputed finalize refunds bond
+- [x] self-dispute rejected; dispute after window rejected
 
-**Jury**
-- [ ] unapproved juror can't commit; proposer/disputer can't commit
-- [ ] reveal with wrong salt → `CommitmentMismatch`
-- [ ] majority YES / majority NO / tie / below quorum → correct outcome + bond flows
-- [ ] slashing amounts exact (P1)
+**Jury** — `tests/jury.rs`
+- [x] unapproved juror can't commit; proposer/disputer can't commit
+- [x] reveal with wrong salt → `CommitmentMismatch`
+- [x] majority YES / majority NO / tie / below quorum → correct outcome + bond flows
+- [x] ~~slashing amounts exact (P1)~~ — cut: no slashing implemented (docs/05's
+      explicit P0 fallback is "no slashing, majority still paid"); majority
+      payout amounts ARE tested exactly, to the cent
 
-**Settlement**
-- [ ] execute only when Finalized; twice → error
-- [ ] CU used recorded
+**Settlement** — `tests/execute_settlement.rs`
+- [x] execute only when Finalized; twice → error
+- [x] CU used recorded (docs/03-architecture.md)
+
+42 tests, all passing, zero warnings, as of the `escalate_stale` commit.
 
 **Upstream PR (P1)**: port the lifecycle test into pm-AMM's own repo as a
 resolve → claim test they currently lack.
