@@ -33,6 +33,48 @@ the pm-AMM market's on-chain `authority`. **No human key can resolve a
 Verdict-created market** — not even Verdict's own admin key, which exists only
 to configure bond/stake parameters and approve jurors (see `docs/03`).
 
+## Architecture
+
+```
+                         ┌──────────────────────────┐
+  creator ───tx────────▶ │   Verdict program         │
+                         │                            │
+                         │  Config ──┬─ bond_vault     │  admin: configure params,
+                         │  (PDA)    └─ stake_vault    │  approve jurors - never
+                         │                              │  resolves anything
+                         │  VerdictMarket (PDA, per     │
+                         │  market_id) ─── state      │
+                         │   machine: Created →        │
+                         │   …→ Finalized → Settled    │
+                         │                              │
+                         │  resolver (PDA, per          │
+                         │  market_id) ─────────────┐   │
+                         └──────────────────────────┼───┘
+                                                     │ CPI, signed by
+                                                     │ the resolver PDA
+                                                     ▼
+                         ┌──────────────────────────────┐
+                         │   pm-AMM program (third-party) │
+                         │   Market.authority = resolver   │
+                         │   (set once, at init, never      │
+                         │   changeable)                     │
+                         └──────────────────────────────┘
+                                                     ▲
+                                                     │ Pyth price update /
+                                                     │ jury vote / proposal
+                         ┌──────────────────────────┴───┐
+                         │  Pyth receiver  │  Jurors (staked,  │
+                         │  (price path)   │  commit-reveal)   │
+                         └─────────────────┴───────────────────┘
+```
+
+The resolver PDA is what makes "no human key can resolve a market" literally
+true: it's system-owned, holds no admin authority of its own, and the only
+instruction that can make it sign a CPI is `execute_settlement`, which
+requires `VerdictMarket.status == Finalized` - a state only the price path,
+the optimistic path, or a jury tally can reach. Full account/PDA/state-machine
+detail: `docs/03-architecture.md`.
+
 ## What was built during this hackathon (Dec 1–8, 2026)
 
 Everything in `programs/verdict/`, `sdk/`, and `app/` is new. `pm-AMM` itself
