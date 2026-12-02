@@ -214,15 +214,66 @@ cd sdk && npm run build && npm pack --pack-destination . && cd ../app && npm ins
       `solana program deploy target/deploy/verdict.so --program-id target/deploy/verdict-keypair.json -u devnet`
       (fund that keypair's address with devnet SOL first - program deploys
       aren't cheap, budget a few SOL).
-- [ ] SDK published in repo — scaffolded (PDA helpers, rules hashing,
-      commit-reveal helper matching the real on-chain scheme), client
-      methods are typed stubs until there's a devnet program ID to point at
-- [ ] Frontend live — scaffolded: landing page, `/changelog` (ported from
-      magicuidesign/changelog-template), `/studio` (real rules form + live
-      hash preview, no chain calls yet), other routes are placeholders
+- [x] **SDK complete against the real program.** `@verdict/sdk` has real
+      `TransactionInstruction` builders and account decoders for all 16
+      instructions (`sdk/src/instructions.ts`, `accounts.ts`), PDA helpers,
+      canonical rules hashing, and the jury commit-reveal scheme - every
+      account order and byte layout copied verbatim from the Rust
+      `#[derive(Accounts)]` structs the test suite already proves against the
+      compiled program. Builds clean (`npm run build`), no devnet program ID
+      needed to verify this (PDA derivation + ix encoding is pure, tested
+      with `node -e` smoke checks).
+      Not published to npm - installed into `app/` from a packed tarball
+      (`sdk/verdict-sdk-0.0.1.tgz`), not `file:../sdk`, because Turbopack
+      won't resolve a symlink that escapes `app/`'s directory (see
+      `docs/09-decisions-and-risks.md` D15 for the regenerate-after-changes
+      command).
+      Uses `@noble/hashes` + Web Crypto instead of `node:crypto`, since the
+      same code runs in the browser and Turbopack doesn't polyfill Node's
+      `crypto` module - this was a real, shipped bug
+      (`buf.writeBigUInt64LE is not a function`) until fixed.
+- [x] **Frontend wired to the real SDK**, not placeholders: wallet-adapter
+      (Phantom/Solflare) in the root layout; `/markets` and `/markets/[id]`
+      read real on-chain state via `getProgramAccounts`/`getAccountInfo` (no
+      indexer) and `/markets/[id]` has status-gated action buttons (submit
+      evidence, propose/dispute/finalize, execute settlement) that build and
+      send real transactions; `/studio`'s create button actually calls
+      `createPriceMarket`/`createOptimisticMarket`; `/jury` supports
+      register/stake, commit (salt saved locally + downloadable JSON
+      backup), and reveal; `/receipt/[id]` recomputes the rules hash
+      client-side against the on-chain commitment with no wallet required.
+      Verified by running the dev server and reading back real page content
+      (empty states are honest - nothing is seeded yet, see next item).
+      Still open, deliberately: a pm-AMM swap widget (links to Explorer
+      instead - `docs/09` D14), the landing page's `/changelog` route, and
+      polish passes once there's real devnet data to point the UI at.
+- [x] **BTC/USD added as a second price feed** (`docs/05` P1 item) - the
+      program never hardcoded SOL/USD (`feed_id` was always an arbitrary
+      caller-supplied 32 bytes), so this was a pure SDK + Studio UI change
+      plus the `btc_usd_market_settles` LiteSVM test (43 tests total now).
+- [ ] Devnet deploy — **not done; this is Alfred's step**, along with the
+      final devnet smoke test. `verdict.so` builds clean
+      (`target/deploy/verdict.so`), with a real program ID already wired up
+      everywhere (`declare_id!`, `Anchor.toml`, the test suite):
+      `7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ`, matching the keypair at
+      `target/deploy/verdict-keypair.json`. To deploy:
+      `solana program deploy target/deploy/verdict.so --program-id target/deploy/verdict-keypair.json -u devnet`
+      (fund that keypair's address with devnet SOL first - program deploys
+      aren't cheap, budget a few SOL).
+- [x] README and `/docs` integration guide written (root `README.md`,
+      `app/app/docs/page.tsx`) - both reference only things that actually
+      exist and work today; the README's "Live links" section is an
+      explicit placeholder pending deploy.
+- [ ] Devnet demo markets seeded — depends on the deploy above (Alfred)
+- [ ] Get 2-3 hackathon teams to integrate — not something I can do myself
+- [ ] Upstream PR to pm-AMM (P1, optional) — opening a PR on someone else's
+      public repo is the kind of action that needs Alfred's explicit go-ahead
+      first, not something to do unprompted
+- [ ] Frontend on Vercel — needs Alfred's Vercel account
 - [ ] Demo video
 - [ ] Submitted
 
-Last updated: 2026-12-02 — on-chain program complete (all P0/P1
-instructions, 43 tests green). Next: Alfred deploys to devnet, then SDK/
-frontend wire up against the real program ID, then demo + submission.
+Last updated: 2026-12-02 — on-chain program complete (43 tests), SDK has
+real instruction builders for all 16 instructions, frontend is wired to the
+real SDK end-to-end (not placeholders), BTC/USD added as a second feed.
+Next: Alfred deploys to devnet and seeds demo markets, then demo + submission.
