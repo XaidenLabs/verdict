@@ -60,10 +60,15 @@ smoke test uses real Hermes updates.
 - [x] execute only when Finalized; twice → error
 - [x] CU used recorded (docs/03-architecture.md)
 
-42 tests, all passing, zero warnings (verified 2026-12-02 via
-`cargo test -p verdict`). `execute_settlement_resolves_pm_amm_market_and_sets_settled`
+43 tests, all passing, zero warnings (verified 2026-12-02 via
+`cargo test -p verdict`: 42 plus `btc_usd_market_settles`, added the same day
+for the second-feed item below). `execute_settlement_resolves_pm_amm_market_and_sets_settled`
 also asserts a second call on an already-`Settled` market fails - folded into
 that test rather than a separate one.
+
+- [x] Second price feed (BTC/USD) settles in a test - `btc_usd_market_settles`
+      in `tests/price_path.rs`. No program change was needed: `feed_id` was
+      always an arbitrary caller-supplied 32 bytes.
 
 **Upstream PR (P1)**: port the lifecycle test into pm-AMM's own repo as a
 resolve → claim test they currently lack.

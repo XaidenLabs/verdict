@@ -200,7 +200,7 @@ cd sdk && npm run build && npm pack --pack-destination . && cd ../app && npm ins
       `register_juror`, `set_juror_approval`, `commit_vote`, `reveal_vote`,
       `tally`, `settle_vote`, `escalate_stale` - plus the Day 1 `create_market`/
       `settle` pair, kept as-is (D13 in `09-decisions-and-risks.md`).
-      **42 LiteSVM tests, all green, zero warnings.** Cut per the build
+      **43 LiteSVM tests, all green, zero warnings.** Cut per the build
       plan's own stated fallbacks: no slashing (D12), no quorum-extension
       round (D11) - see docs/09 for both.
       `programs/verdict/src/` is split into `state.rs` / `errors.rs` /
@@ -224,5 +224,5 @@ cd sdk && npm run build && npm pack --pack-destination . && cd ../app && npm ins
 - [ ] Submitted
 
 Last updated: 2026-12-02 — on-chain program complete (all P0/P1
-instructions, 42 tests green). Next: Alfred deploys to devnet, then SDK/
+instructions, 43 tests green). Next: Alfred deploys to devnet, then SDK/
 frontend wire up against the real program ID, then demo + submission.
