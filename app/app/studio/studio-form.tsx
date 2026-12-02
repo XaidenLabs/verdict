@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { MOCK_USDC_MINT_DEVNET, SOL_USD_FEED_ID } from "@verdict/sdk";
+import { BTC_USD_FEED_ID, MOCK_USDC_MINT_DEVNET, SOL_USD_FEED_ID } from "@verdict/sdk";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -74,7 +74,8 @@ export function StudioForm() {
   const endTs = Math.floor(new Date(endTsLocal).getTime() / 1000);
   const nameBytes = new TextEncoder().encode(question).length;
   const nameValid = nameBytes > 0 && nameBytes <= 64;
-  const feedSupported = feedId === "SOL/USD";
+  const feedSupported = feedId === "SOL/USD" || feedId === "BTC/USD";
+  const feedIdBytes = feedId === "SOL/USD" ? SOL_USD_FEED_ID : BTC_USD_FEED_ID;
 
   const rules: MarketRules =
     kind === "price"
@@ -127,7 +128,7 @@ export function StudioForm() {
               collateralMint: MOCK_USDC_MINT_DEVNET,
               endTs: BigInt(endTs),
               name: question,
-              feedId: SOL_USD_FEED_ID,
+              feedId: feedIdBytes,
               comparator,
               threshold: BigInt(Math.round(parseFloat(threshold) * 100)),
               thresholdExpo: THRESHOLD_EXPO,
@@ -297,12 +298,6 @@ export function StudioForm() {
         {!nameValid && (
           <p className="text-xs text-destructive">
             Question must be 1–64 bytes when UTF-8 encoded ({nameBytes}/64).
-          </p>
-        )}
-        {kind === "price" && !feedSupported && (
-          <p className="text-xs text-destructive">
-            Only SOL/USD is wired on-chain so far — BTC/USD is tracked in the
-            build plan (docs/05) but not yet implemented.
           </p>
         )}
 

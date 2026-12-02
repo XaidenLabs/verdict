@@ -39,6 +39,18 @@ export const SOL_USD_FEED_ID = Buffer.from(
 );
 
 /**
+ * BTC/USD (confirmed 2026-12-02 against Hermes's price-feeds API -
+ * https://hermes.pyth.network/v2/price_feeds?query=BTC/USD&asset_type=crypto,
+ * the entry whose `attributes.symbol` is exactly "Crypto.BTC/USD", not one of
+ * the wrapped/derivative variants (WBTC, CBBTC, LBTC, TBTC, ZBTC, UBTC, XBTC)
+ * the same query also returns).
+ */
+export const BTC_USD_FEED_ID = Buffer.from(
+  "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43",
+  "hex",
+);
+
+/**
  * The deployed Verdict program (see CLAUDE.md Status: this matches
  * target/deploy/verdict-keypair.json and the program's own `declare_id!`).
  * Override via the `Verdict` constructor if you're pointed at a different

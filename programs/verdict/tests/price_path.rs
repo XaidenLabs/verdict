@@ -55,6 +55,7 @@ fn create_price_market_ix(
     pm_amm_id: &Pubkey,
     spl_token_id: &Pubkey,
     end_ts: i64,
+    feed_id: [u8; 32],
     comparator: u8,
     threshold: i64,
     threshold_expo: i32,
@@ -63,7 +64,7 @@ fn create_price_market_ix(
     let mut data = anchor_discriminator("create_price_market").to_vec();
     data.extend(enc_i64(end_ts));
     data.extend(enc_string("Will SOL be above $200?"));
-    data.extend(SOL_USD_FEED_ID);
+    data.extend(feed_id);
     data.push(comparator);
     data.extend(enc_i64(threshold));
     data.extend(enc_i32(threshold_expo));
@@ -143,6 +144,20 @@ struct Setup {
 }
 
 fn setup_price_market(comparator: u8, threshold: i64, threshold_expo: i32, max_conf_bps: u16) -> Setup {
+    setup_price_market_with_feed(SOL_USD_FEED_ID, comparator, threshold, threshold_expo, max_conf_bps)
+}
+
+/// Same as `setup_price_market`, but for an arbitrary feed - the program
+/// never hardcodes a feed id (it's a caller-supplied 32 bytes, checked only
+/// for equality against the Pyth update's own `feed_id`), so any feed that
+/// has a PriceUpdateV2 account works identically. See `btc_usd_market_settles`.
+fn setup_price_market_with_feed(
+    feed_id: [u8; 32],
+    comparator: u8,
+    threshold: i64,
+    threshold_expo: i32,
+    max_conf_bps: u16,
+) -> Setup {
     let (mut svm, progs) = setup_svm();
     let creator = new_funded_keypair(&mut svm, 10_000_000_000);
     let cfg = setup_config(&mut svm, &progs.verdict_id, &progs.spl_token_id, &creator, 3, 2000);
@@ -162,6 +177,7 @@ fn setup_price_market(comparator: u8, threshold: i64, threshold_expo: i32, max_c
         &progs.pm_amm_id,
         &progs.spl_token_id,
         end_ts,
+        feed_id,
         comparator,
         threshold,
         threshold_expo,
@@ -314,8 +330,12 @@ fn finalize_price_rejects_before_window_closes() {
 }
 
 fn finalize_and_get_outcome(s: &mut Setup, price: i64, conf: u64, expo: i32) -> u8 {
+    finalize_and_get_outcome_with_feed(s, SOL_USD_FEED_ID, price, conf, expo)
+}
+
+fn finalize_and_get_outcome_with_feed(s: &mut Setup, feed_id: [u8; 32], price: i64, conf: u64, expo: i32) -> u8 {
     let price_update = Keypair::new().pubkey();
-    set_fake_price_update(&mut s.svm, &price_update, SOL_USD_FEED_ID, price, conf, expo, s.end_ts);
+    set_fake_price_update(&mut s.svm, &price_update, feed_id, price, conf, expo, s.end_ts);
     send(&mut s.svm, &[submit_evidence_ix(&s.verdict_id, &s.creator.pubkey(), &s.pdas.vmarket, &price_update)], &s.creator, &[]);
 
     // price_challenge_secs = 60 (setup_config demo value).
@@ -363,4 +383,19 @@ fn finalize_price_rescales_differing_exponents() {
     // $210.00 at expo -8 = 21_000_000_000.
     let outcome = finalize_and_get_outcome(&mut s, 21_000_000_000, 1_000_000, -8);
     assert_eq!(outcome, 0, "rescaled $210 > $200 threshold must be Yes");
+}
+
+/// docs/05-build-plan.md P1 "Second price feed (BTC/USD)". `feed_id` is an
+/// arbitrary 32 bytes the market creator supplies and the program only ever
+/// checks for equality against the submitted Pyth update's own feed_id
+/// (price_path.rs `submit_price_evidence`) - nothing on-chain hardcodes
+/// SOL/USD. This proves it: same program, same instructions, a market
+/// created against BTC/USD settles exactly like a SOL/USD one does.
+#[test]
+fn btc_usd_market_settles() {
+    let mut s = setup_price_market_with_feed(BTC_USD_FEED_ID, 0, 6_000_000_000_000, -8, 50); // Gt $60,000
+    warp_past_end_ts(&mut s.svm, s.end_ts);
+    // $65,000.00 at expo -8 = 6_500_000_000_000.
+    let outcome = finalize_and_get_outcome_with_feed(&mut s, BTC_USD_FEED_ID, 6_500_000_000_000, 1_000_000, -8);
+    assert_eq!(outcome, 0, "BTC/USD market above its threshold must settle Yes");
 }
