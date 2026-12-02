@@ -99,11 +99,8 @@ edits its on-chain code, only calls it via CPI (see `docs/09` decision D2).
 
 ## What's not finished yet
 
-- **Devnet deployment and seeded demo markets** — the program builds clean
-  (`target/deploy/verdict.so`) with a real program ID already wired in
-  everywhere (`7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ`), but hasn't been
-  deployed yet. See "Run it locally" below for the exact deploy command.
-- A second Pyth feed (BTC/USD) — SOL/USD only, on-chain and in the UI, for now.
+- **Frontend on Vercel** — the app runs locally against real devnet data
+  (see "Run it locally" below); it isn't deployed to a public URL yet.
 - Trading YES/NO shares: Verdict only resolves a market; the Market page links
   out to the underlying pm-AMM market on Explorer rather than embedding a
   second AMM client (`docs/09` decision D14).
@@ -169,10 +166,12 @@ cargo test -p verdict --lib
 
 ## Live links
 
-Pending devnet deployment — see "What's not finished yet" above. Once
-deployed, this section will list: the program's Explorer link, 1+ settled
-price market, and 1+ disputed market that went through the full jury path,
-each linking to its `/receipt/[id]` page.
+- Program: [`7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ`](https://explorer.solana.com/address/7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ?cluster=devnet) on devnet
+- Settled price market (real Pyth SOL/USD evidence, outcome Yes): market id `9100000001`
+- Disputed market, full jury path (proposer proposed Yes, disputed, jury voted 2 No / 1 Yes, overturned to No): market id `9100000002`
+
+Both render on `/receipt/[id]` and `/markets/[id]` - run the app locally
+(see below) until the frontend has a public URL (Vercel deploy is next).
 
 ## Security
 

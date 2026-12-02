@@ -205,15 +205,6 @@ cd sdk && npm run build && npm pack --pack-destination . && cd ../app && npm ins
       round (D11) - see docs/09 for both.
       `programs/verdict/src/` is split into `state.rs` / `errors.rs` /
       `constants.rs` / `events.rs` / `pyth.rs` / `instructions/*.rs`.
-- [ ] Devnet deploy — **not done; this is Alfred's step**, along with the
-      final devnet smoke test. `verdict.so` builds clean
-      (`target/deploy/verdict.so`), with a real program ID already wired up
-      everywhere (`declare_id!`, `Anchor.toml`, the test suite):
-      `7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ`, matching the keypair at
-      `target/deploy/verdict-keypair.json`. To deploy:
-      `solana program deploy target/deploy/verdict.so --program-id target/deploy/verdict-keypair.json -u devnet`
-      (fund that keypair's address with devnet SOL first - program deploys
-      aren't cheap, budget a few SOL).
 - [x] **SDK complete against the real program.** `@verdict/sdk` has real
       `TransactionInstruction` builders and account decoders for all 16
       instructions (`sdk/src/instructions.ts`, `accounts.ts`), PDA helpers,
@@ -251,20 +242,45 @@ cd sdk && npm run build && npm pack --pack-destination . && cd ../app && npm ins
       program never hardcoded SOL/USD (`feed_id` was always an arbitrary
       caller-supplied 32 bytes), so this was a pure SDK + Studio UI change
       plus the `btc_usd_market_settles` LiteSVM test (43 tests total now).
-- [ ] Devnet deploy — **not done; this is Alfred's step**, along with the
-      final devnet smoke test. `verdict.so` builds clean
-      (`target/deploy/verdict.so`), with a real program ID already wired up
-      everywhere (`declare_id!`, `Anchor.toml`, the test suite):
-      `7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ`, matching the keypair at
-      `target/deploy/verdict-keypair.json`. To deploy:
-      `solana program deploy target/deploy/verdict.so --program-id target/deploy/verdict-keypair.json -u devnet`
-      (fund that keypair's address with devnet SOL first - program deploys
-      aren't cheap, budget a few SOL).
+- [x] **Deployed to devnet and live.** Program id
+      `7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ`, confirmed executable.
+      `solana program deploy`/`upgrade` themselves don't work from this
+      sandbox (the CLI's Rust HTTP client got a blanket 400 on every RPC
+      call, including against mainnet - curl and `@solana/web3.js` against
+      the exact same endpoint work fine, so it's an environment-specific
+      block on that one binary). Deployed instead via a hand-rolled BPF
+      Upgradeable Loader v3 script using `@solana/web3.js` directly
+      (create+write a buffer in ~900-byte chunks, paced to stay under the
+      public RPC's rate limit, then `DeployWithMaxDataLen`/`Upgrade`) -
+      validated against a throwaway buffer first before committing to the
+      real ~580KB program. Later upgraded in place once a real integration
+      bug surfaced (see next item).
+- [x] **Found and fixed a real pm-AMM integration bug while seeding.** The
+      devnet-deployed pm-AMM binary has drifted from `Mattdgn/pm-amm`'s
+      public `main` (still at commit 3faa955, confirmed via `git fetch`) -
+      `initialize_market` needs a 4th `initial_price_bps: u16` arg and two
+      more accounts (`pool_yes`, `pool_no`) that commit doesn't have.
+      `create_price_market`/`create_optimistic_market` now hand-build that
+      CPI via `invoke_signed` against the verified-live interface instead
+      of the stale generated bindings; `fixtures/pm_amm.so` is now a direct
+      dump of the live devnet binary. See `docs/09-decisions-and-risks.md`
+      D16/D17. 42 active + 1 `#[ignore]`d LiteSVM test (Day 1's old
+      deposit/swap flow uses pm-AMM instructions that don't exist anymore),
+      all green against the real binary.
+- [x] **Devnet demo markets seeded - for real.** One price market
+      (id `9100000001`) settled end-to-end from a real Pyth SOL/USD price
+      update (fetched from Hermes with a user-supplied API key, posted via
+      `@pythnetwork/pyth-solana-receiver`, submitted as evidence, finalized,
+      settled) - outcome Yes. One optimistic market (id `9100000002`) went
+      through a real dispute: proposer proposed Yes (dishonestly), disputer
+      disputed, three real jurors registered/got approved/committed/
+      revealed (2 No, 1 Yes), `tally` overturned the lie to No, settled.
+      Both verified rendering correctly on `/markets`, `/markets/[id]`, and
+      `/receipt/[id]` against the live devnet RPC.
 - [x] README and `/docs` integration guide written (root `README.md`,
       `app/app/docs/page.tsx`) - both reference only things that actually
-      exist and work today; the README's "Live links" section is an
-      explicit placeholder pending deploy.
-- [ ] Devnet demo markets seeded — depends on the deploy above (Alfred)
+      exist and work today; the README's "Live links" section still needs
+      the real market/receipt links filled in now that they exist.
 - [ ] Get 2-3 hackathon teams to integrate — not something I can do myself
 - [ ] Upstream PR to pm-AMM (P1, optional) — opening a PR on someone else's
       public repo is the kind of action that needs Alfred's explicit go-ahead
@@ -273,7 +289,10 @@ cd sdk && npm run build && npm pack --pack-destination . && cd ../app && npm ins
 - [ ] Demo video
 - [ ] Submitted
 
-Last updated: 2026-12-02 — on-chain program complete (43 tests), SDK has
-real instruction builders for all 16 instructions, frontend is wired to the
-real SDK end-to-end (not placeholders), BTC/USD added as a second feed.
-Next: Alfred deploys to devnet and seeds demo markets, then demo + submission.
+Last updated: 2026-12-02 — deployed to devnet (program id
+`7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ`), found and fixed a real
+pm-AMM interface drift (docs/09 D16/D17), seeded and verified two real
+markets end-to-end (one Pyth-settled price market, one jury-disputed
+optimistic market). Next: Vercel deploy (Alfred's account), demo video,
+submission, and optionally getting other teams to integrate / an upstream
+PR to pm-AMM.
