@@ -40,3 +40,10 @@ pub struct Disputed {
     pub disputer: Pubkey,
     pub bond: u64,
 }
+
+#[event]
+pub struct MarketSettled {
+    pub market_id: u64,
+    pub outcome: Outcome,
+    pub rules_hash: [u8; 32],
+}

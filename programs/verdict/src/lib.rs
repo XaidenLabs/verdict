@@ -65,4 +65,8 @@ pub mod verdict {
     pub fn finalize_undisputed(ctx: Context<FinalizeUndisputed>) -> Result<()> {
         instructions::optimistic_path::finalize_undisputed(ctx)
     }
+
+    pub fn execute_settlement(ctx: Context<ExecuteSettlement>) -> Result<()> {
+        instructions::execute_settlement::execute_settlement(ctx)
+    }
 }
