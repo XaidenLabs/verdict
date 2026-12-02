@@ -49,7 +49,7 @@ whatever you're using) exactly the same way.
 3. **Nothing else.** You are not deploying a program. You're calling one that
    already exists on devnet.
 
-## Step 1 — connect
+## Step 1: connect
 
 ```ts
 import { Connection } from "@solana/web3.js";
@@ -64,7 +64,7 @@ const verdict = new Verdict(
 
 `verdict` is now your one object for everything below.
 
-## Step 2 — write down your rules, and lock them in
+## Step 2: write down your rules, and lock them in
 
 Before creating a market, decide exactly how it resolves, and turn that into
 a hash (a short fingerprint of the rules text). The hash goes on-chain
@@ -96,7 +96,7 @@ just the one Verdict's own UI uses, so matching it means your markets show up
 correctly there too. All that matters on-chain is that the hash is a sha256
 of *something* you can show people later.
 
-## Step 3 — create the market
+## Step 3: create the market
 
 There are two kinds.
 
@@ -142,7 +142,7 @@ await verdict.createOptimisticMarket({
 Either call gives you back a `marketId` - hang onto it, it's how you look the
 market up again.
 
-## Step 4 — check on it
+## Step 4: check on it
 
 ```ts
 const market = await verdict.getMarket(marketId);
@@ -153,7 +153,7 @@ console.log(market.status);
 const everyMarket = await verdict.listMarkets();
 ```
 
-## Step 5 — get it to a final answer
+## Step 5: get it to a final answer
 
 **Price markets** usually settle themselves - once the deadline passes,
 anyone (your app, a script, a stranger) can post the Pyth price and push it
@@ -187,7 +187,7 @@ await verdict.settle(marketId);
 ever posts a price, anyone can call `verdict.escalateStale(marketId)` to send
 it down the dispute path instead, so it still resolves.
 
-## Step 6 — read the receipt
+## Step 6: read the receipt
 
 Anyone can check how and why a market settled, with no wallet and no
 transaction required:
