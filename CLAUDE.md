@@ -187,23 +187,33 @@ cargo test -p verdict --test day1_integration -- --nocapture   # LiteSVM test (r
       deposit → swap → warp clock → `settle` (CPI) → `claim_winnings` pays out.
       Measured CU: create_market 132,726 / settle 13,657 (see `docs/03-architecture.md`).
       GO confirmed as a demonstrated fact, not just a code-reading claim.
-- [x] `initialize_config`: Config PDA + bond_vault/stake_vault (ATAs of
-      `[b"bonds"]`/`[b"stakes"]` PDAs), tested (creates vaults, rejects
-      `jury_quorum == 0`). `programs/verdict/src/` is now split into
-      `state.rs` / `errors.rs` / `constants.rs` / `instructions/*.rs` per the
-      repo layout above - do the same for every instruction added from here.
-- [ ] `create_price_market` / `create_optimistic_market` (next)
-- [ ] P0 price path (Pyth) done
-- [ ] P0 optimistic path done
-- [ ] P0 dispute + jury done
-- [ ] Devnet deploy
-- [ ] SDK published in repo — scaffolded (PDA helpers, rules hashing, commit-reveal
-      helper), client methods are typed stubs until the IDL exists
+- [x] **On-chain program complete.** Every P0/P1 instruction from
+      `04-protocol-spec.md` is implemented and tested: `initialize_config`,
+      `create_price_market`, `create_optimistic_market`,
+      `submit_price_evidence`, `finalize_price`, `propose_outcome`,
+      `dispute`, `finalize_undisputed`, `execute_settlement`,
+      `register_juror`, `set_juror_approval`, `commit_vote`, `reveal_vote`,
+      `tally`, `settle_vote`, `escalate_stale` - plus the Day 1 `create_market`/
+      `settle` pair, kept as-is (D13 in `09-decisions-and-risks.md`).
+      **43 LiteSVM tests, all green, zero warnings.** Cut per the build
+      plan's own stated fallbacks: no slashing (D12), no quorum-extension
+      round (D11) - see docs/09 for both.
+      `programs/verdict/src/` is split into `state.rs` / `errors.rs` /
+      `constants.rs` / `events.rs` / `pyth.rs` / `instructions/*.rs`.
+- [ ] Devnet deploy — **not done; this is Alfred's step**, along with the
+      final devnet smoke test. `verdict.so` builds clean
+      (`target/deploy/verdict.so`); program keypair is a placeholder
+      (`declare_id!("Verd1ct...")`) and needs `anchor keys sync` or a manual
+      keypair + matching `declare_id!` before deploying.
+- [ ] SDK published in repo — scaffolded (PDA helpers, rules hashing,
+      commit-reveal helper matching the real on-chain scheme), client
+      methods are typed stubs until there's a devnet program ID to point at
 - [ ] Frontend live — scaffolded: landing page, `/changelog` (ported from
       magicuidesign/changelog-template), `/studio` (real rules form + live
       hash preview, no chain calls yet), other routes are placeholders
 - [ ] Demo video
 - [ ] Submitted
 
-Last updated: 2026-12-02 — `initialize_config` green. Next:
-`create_price_market`, `create_optimistic_market` (build plan P0 #2).
+Last updated: 2026-12-02 — on-chain program complete (all P0/P1
+instructions, 43 tests green). Next: Alfred deploys to devnet, then SDK/
+frontend wire up against the real program ID, then demo + submission.

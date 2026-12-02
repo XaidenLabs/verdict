@@ -14,6 +14,14 @@
 | D8 | Yes/No only; tie or no quorum → proposal stands | pm-AMM has no Void outcome | Upstream adds Void |
 | D9 | No admin resolution path at all | It's the whole point | Never |
 | D10 | Devnet only | pm-AMM unaudited | Post-hackathon audit |
+| D11 | `tally` is single-round (no extend-if-short-quorum); below quorum or a tie both refund both bonds in full, no reward split | Build plan's explicit cut order (05 item 4); the extension round added real complexity (another commit+reveal cycle, re-deriving phase_deadline) for an edge case the demo doesn't need to hit | Ahead of schedule post-submission |
+| D12 | No slashing in `settle_vote`; majority jurors are paid their share, minority get nothing beyond that | Build plan's explicit P0 fallback (05 item 3): "pay majority, no slashing." `Juror.slashed_total` exists in state but is never written | Time to add it before judging |
+| D13 | Verdict's own `create_market`/`settle` (Day 1 POC) left in place alongside `create_price_market`/`create_optimistic_market`/`execute_settlement` | The Day 1 gate test is a locked-in, permanently-passing milestone (CLAUDE.md Status); replacing it risked nothing and gained nothing this week | If it becomes confusing for a reader, delete `create_market`/`settle` once there's no reason to keep the Day 1 test as a separate artifact |
+
+See also: commitment hashing in `04-protocol-spec.md` includes the juror's
+own pubkey (`sha256(market_id_le || choice_u8 || salt[32] || juror_pubkey)`) -
+an earlier SDK draft omitted it; the program (`jury.rs`) and SDK
+(`sdk/src/commitment.ts`) now both implement the spec's version.
 
 ## Risks
 
