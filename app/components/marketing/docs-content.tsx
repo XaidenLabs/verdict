@@ -177,7 +177,7 @@ export function DocsContent() {
               Any Solana program with an authority-based resolve function can
               plug in the same way pm-AMM does. This page is everything you
               need to create, watch, and settle a market from{" "}
-              {ic("@verdict-protocol/sdk")} — no Anchor IDL client, just a thin
+              {ic("@verdict-protocol/sdk")}, no Anchor IDL client, just a thin
               wrapper over real transactions.
             </p>
             <Note icon={<Zap size={18} />} title="What Verdict solves">
@@ -185,7 +185,7 @@ export function DocsContent() {
               whether the answer was YES or NO. That&apos;s usually a single
               admin account, which means they could get it wrong, get bribed,
               or disappear. Verdict replaces that one person with rules
-              written down in advance — enforced by the program, not trusted
+              written down in advance, enforced by the program, not trusted
               to a key.
             </Note>
 
@@ -246,7 +246,7 @@ export function DocsContent() {
                 </div>
                 <div style={{ color: "var(--vd-text-muted)", fontSize: "0.88rem" }}>
                   Point everything at {ic("https://api.devnet.solana.com")}. The
-                  on-chain program is unaudited — don&apos;t use mainnet.
+                  on-chain program is unaudited; don&apos;t use mainnet.
                 </div>
               </div>
               <div className="vd-docs-card">
@@ -263,8 +263,8 @@ export function DocsContent() {
                   pm-AMM&apos;s devnet mock USDC
                 </div>
                 <div style={{ color: "var(--vd-text-muted)", fontSize: "0.88rem" }}>
-                  As collateral — {ic("MOCK_USDC_MINT_DEVNET")}, exported by
-                  the SDK — unless you use your own 6-decimal mint.
+                  As collateral, {ic("MOCK_USDC_MINT_DEVNET")}, exported by
+                  the SDK, unless you use your own 6-decimal mint.
                 </div>
               </div>
               <div className="vd-docs-card">
@@ -281,7 +281,7 @@ export function DocsContent() {
             <Note icon={<ShieldCheck size={16} />} title="No sign-in, no API key, no account">
               Unlike RPC infra (Helius, Alchemy) that gates usage behind an
               API key, Verdict has no centralized service to authenticate
-              against — just a program deployed on-chain that anyone can call
+              against, just a program deployed on-chain that anyone can call
               directly. Connecting your wallet is the only authentication
               Verdict has: the signature on each transaction is both your
               identity and your authorization, in one step.
@@ -297,7 +297,7 @@ export function DocsContent() {
               Installation
             </h2>
             <p className="vd-docs-text">
-              Published and public on npm — one command, nothing to build:
+              Published and public on npm: one command, nothing to build:
             </p>
             <CodeBlock lang="bash" copyText="npm install @verdict-protocol/sdk" copyId="inst-main">
               <span style={{ color: "#a855f7" }}>npm</span> install{" "}
@@ -305,7 +305,7 @@ export function DocsContent() {
             </CodeBlock>
             <p className="vd-docs-text">
               Works the same in a Node script and in a bundled browser app
-              (Next.js, Vite, whatever) — it uses {ic("@noble/hashes")} and
+              (Next.js, Vite, whatever); it uses {ic("@noble/hashes")} and
               Web Crypto instead of {ic("node:crypto")}, so nothing needs
               polyfilling.
             </p>
@@ -321,7 +321,7 @@ export function DocsContent() {
             </h2>
             <p className="vd-docs-text">
               {ic("Verdict")} wraps a {ic("Connection")} and anything that can
-              sign a transaction — a wallet-adapter wallet, a {ic("Keypair")}
+              sign a transaction: a wallet-adapter wallet, a {ic("Keypair")}
               -backed signer, whatever you already have.
             </p>
             <CodeBlock
@@ -362,7 +362,7 @@ export function DocsContent() {
               settles from a bonded proposal, with a dispute path to a jury.
             </p>
             <p className="vd-docs-text">
-              First, lock in the rules — a hash of whatever you&apos;re
+              First, lock in the rules: a hash of whatever you&apos;re
               committing to being unable to change later:
             </p>
             <CodeBlock copyText={`import { rulesHash } from "@verdict-protocol/sdk";`} copyId="create-hash">
@@ -406,7 +406,7 @@ export function DocsContent() {
 
             <Note icon={<Rocket size={16} />} title="Or, for a question nothing can price">
               Use {ic("createOptimisticMarket({ creator, collateralMint, endTs, name, rulesHash, resolverRentLamports })")}{" "}
-              instead — same return shape, different settlement path below.
+              instead, same return shape, different settlement path below.
             </Note>
           </section>
 
@@ -418,7 +418,7 @@ export function DocsContent() {
               </span>
               Drive to Settlement
             </h2>
-            <p className="vd-docs-text">Price path — usually nobody needs to call anything:</p>
+            <p className="vd-docs-text">Price path: usually nobody needs to call anything:</p>
             <CodeBlock copyText="await verdict.submitPriceEvidence(submitter, marketId, priceUpdateAccount); await verdict.finalizePrice(marketId); await verdict.settle(marketId);" copyId="settle-price">
               <div style={{ color: "white" }}>
                 <span style={{ color: "#eab308" }}>await</span> verdict.submitPriceEvidence(submitter, marketId, priceUpdateAccount);
@@ -432,7 +432,7 @@ export function DocsContent() {
               </div>
             </CodeBlock>
 
-            <p className="vd-docs-text">Optimistic path — proposal, then a dispute if someone disagrees:</p>
+            <p className="vd-docs-text">Optimistic path: proposal, then a dispute if someone disagrees:</p>
             <CodeBlock copyText='await verdict.proposeOutcome(proposer, marketId, "yes", bondMint);' copyId="settle-opt">
               <div style={{ color: "white" }}>
                 <span style={{ color: "#eab308" }}>await</span> verdict.proposeOutcome(proposer, marketId,{" "}
@@ -479,7 +479,7 @@ export function DocsContent() {
             </CodeBlock>
             <p className="vd-docs-text">
               It carries the rules hash, the evidence (price, or vote tally),
-              and the final answer — everything needed to independently check
+              and the final answer, everything needed to independently check
               the market was resolved correctly.
             </p>
           </section>
@@ -494,7 +494,7 @@ export function DocsContent() {
             </h2>
             <p className="vd-docs-text">
               Jurors stake tokens for the right to vote on disputed markets,
-              and vote in two steps — commit, then reveal — so nobody can
+              and vote in two steps: commit, then reveal, so nobody can
               copy the leading answer at the last second.
             </p>
             <CodeBlock
@@ -504,7 +504,7 @@ export function DocsContent() {
               <div style={{ color: "white" }}>
                 <span style={{ color: "#eab308" }}>await</span> verdict.registerJuror(authority, stakeAmount, bondMint);
               </div>
-              <div style={{ color: "#666" }}># admin approves you — this MVP uses an allowlist</div>
+              <div style={{ color: "#666" }}># admin approves you, this MVP uses an allowlist</div>
               <br />
               <div style={{ color: "white" }}>
                 <span style={{ color: "#eab308" }}>const</span> salt = generateSalt(); <span style={{ color: "#666" }}>// save this!</span>
@@ -550,7 +550,7 @@ export function DocsContent() {
             <Note icon={<ShieldCheck size={16} />} title="Revealed vote doesn't match the commit" color="#60a5fa">
               {ic("revealVote")} recomputes {ic("computeCommitment(marketId, choice, salt, juror)")} and checks
               it against what you committed. Save the exact salt{" "}
-              {ic("generateSalt()")} returned — losing it means you can&apos;t reveal.
+              {ic("generateSalt()")} returned; losing it means you can&apos;t reveal.
             </Note>
           </section>
         </main>

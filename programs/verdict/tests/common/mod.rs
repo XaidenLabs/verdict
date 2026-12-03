@@ -44,8 +44,8 @@ pub struct Programs {
 }
 
 /// Fresh LiteSVM with all three real fixtures loaded (see fixtures/README.md
-/// for how pm_amm.so / mpl_token_metadata.so / verdict.so were produced -
-/// never faked, per CLAUDE.md).
+/// for how pm_amm.so / mpl_token_metadata.so / verdict.so were produced:
+/// never faked).
 pub fn setup_svm() -> (LiteSVM, Programs) {
     let mut svm = LiteSVM::new();
 

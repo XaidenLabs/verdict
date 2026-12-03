@@ -1,8 +1,8 @@
-//! Day 1 gate (CLAUDE.md): Verdict `create_market` (CPI) -> deposit -> swap
+//! Day 1 gate: Verdict `create_market` (CPI) -> deposit -> swap
 //! -> warp clock -> `settle` (CPI) -> `claim_winnings` pays out.
 //!
 //! Fixtures are loaded from .so files (see fixtures/README.md for how they
-//! were produced) rather than faked, per CLAUDE.md's "never fake anything".
+//! were produced) rather than faked.
 #![allow(deprecated)] // spl_token::instruction re-exports spl-token-interface
 
 mod common;

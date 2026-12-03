@@ -1,4 +1,4 @@
-# 03 — Architecture
+# 03: Architecture
 
 ## Components
 
@@ -24,7 +24,7 @@ keeper is a convenience, not a trust assumption.
 
 All sizes are estimates; use `InitSpace` and let Anchor compute.
 
-### `Config` — PDA `[b"config"]`
+### `Config`: PDA `[b"config"]`
 | Field | Type | Notes |
 |---|---|---|
 | admin | Pubkey | Can update params + manage juror allowlist (MVP) |
@@ -41,7 +41,7 @@ All sizes are estimates; use `InitSpace` and let Anchor compute.
 | id_offset | u64 | high base for pm-AMM ids, e.g. 9_000_000_000 |
 | allowlist_jurors | bool | true in MVP |
 
-### `VerdictMarket` — PDA `[b"vmarket", market_id.to_le_bytes()]`
+### `VerdictMarket`: PDA `[b"vmarket", market_id.to_le_bytes()]`
 | Field | Type | Notes |
 |---|---|---|
 | market_id | u64 | same id used for pm-AMM market |
@@ -69,12 +69,12 @@ All sizes are estimates; use `InitSpace` and let Anchor compute.
 | disputer / dispute_bond | | |
 | final_outcome | enum `Yes \| No` | |
 | finalized_at / settled_at | i64 | |
-| settle_tx_hint | — | not stored; receipts use events + tx history |
+| settle_tx_hint | N/A | not stored; receipts use events + tx history |
 
-### `Juror` — PDA `[b"juror", authority]`
+### `Juror`: PDA `[b"juror", authority]`
 `authority, stake (u64), active_disputes (u16), approved (bool), votes_cast (u32), slashed_total (u64)`
 
-### `Vote` — PDA `[b"vote", vmarket, juror]`
+### `Vote`: PDA `[b"vote", vmarket, juror]`
 `commitment [u8;32], revealed (bool), choice (Option<Side>), settled (bool)`
 
 ### Dispute tallies live on `VerdictMarket`
@@ -125,7 +125,7 @@ Measured CU (Day 1 LiteSVM test, `programs/verdict/tests/day1_integration.rs`, 2
 - settle (resolve_market CPI only, no evidence verification yet): 13,657
 
 These will grow once `settle` does real Pyth/dispute verification in the
-same transaction as the resolve CPI — recheck against the 1.4M budget then.
+same transaction as the resolve CPI; recheck against the 1.4M budget then.
 
 ## Security model
 

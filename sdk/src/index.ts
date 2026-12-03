@@ -53,9 +53,9 @@ export interface VerdictWallet {
 
 /**
  * Thin client over the real instruction builders in `instructions.ts`.
- * No generated Anchor IDL client yet (see CLAUDE.md), so every call here
- * builds and signs a plain `Transaction` by hand - same account orders the
- * LiteSVM test suite exercises against the compiled program.
+ * No generated Anchor IDL client yet, so every call here builds and signs
+ * a plain `Transaction` by hand - same account orders the LiteSVM test
+ * suite exercises against the compiled program.
  */
 export class Verdict {
   constructor(

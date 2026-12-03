@@ -19,8 +19,8 @@ export default async function ReceiptPage({
 
   return (
     <AppShell
-      title={`Receipt — market #${id}`}
-      description="Public proof of why this market paid out the way it did. No wallet needed — everything here is read directly from the chain."
+      title={`Receipt: market #${id}`}
+      description="Public proof of why this market paid out the way it did. No wallet needed; everything here is read directly from the chain."
     >
       {marketId >= 0n ? (
         <ReceiptView marketId={marketId} />

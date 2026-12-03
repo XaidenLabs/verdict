@@ -35,7 +35,7 @@ export function MarketingHero() {
           <p className="vd-hero-subtitle" style={{ marginBottom: "2rem" }}>
             A resolution layer for prediction markets on Solana. Verdict creates
             every market it resolves via CPI into pm-AMM, then settles it with
-            Pyth, a bonded proposal, or a staked jury — never an admin.
+            Pyth, a bonded proposal, or a staked jury, never an admin.
           </p>
 
           <div

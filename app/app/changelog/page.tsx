@@ -45,8 +45,8 @@ export default function ChangelogPage() {
               Changelog
             </h1>
             <p className="vd-docs-subtitle" style={{ marginBottom: 0 }}>
-              What shipped, in order. Every entry is a real, verified milestone
-              — nothing here is a placeholder.
+              What shipped, in order. Every entry is a real, verified milestone;
+              nothing here is a placeholder.
             </p>
           </div>
           {/* Timeline */}

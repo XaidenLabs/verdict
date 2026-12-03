@@ -16,7 +16,7 @@ export function Placeholder({
         {purpose}
       </p>
       <p className="mt-8 rounded-xl border border-dashed border-zinc-300 p-4 text-sm text-zinc-500 dark:border-zinc-700">
-        Not wired up yet — {nextStep}
+        Not wired up yet: {nextStep}
       </p>
     </div>
   );

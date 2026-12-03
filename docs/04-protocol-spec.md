@@ -1,4 +1,4 @@
-# 04 — Protocol spec (instruction by instruction)
+# 04: Protocol spec (instruction by instruction)
 
 Conventions: all times are unix seconds from the `Clock` sysvar. All token
 amounts are USDC base units (6 decimals). `P0` = must ship, `P1` = should ship,
@@ -8,15 +8,15 @@ amounts are USDC base units (6 decimals). `P0` = must ship, `P1` = should ship,
 
 ## Admin
 
-### `initialize_config(params)` — P0
+### `initialize_config(params)` (P0)
 - Signer: deployer → becomes `admin`.
 - Creates `Config`, bond vault, stake vault.
 
-### `update_config(params)` — P1
+### `update_config(params)` (P1)
 - Signer: `admin`. Only affects markets created afterward (params are copied
   into each `VerdictMarket` at creation).
 
-### `set_juror_approval(juror, approved: bool)` — P0 (MVP allowlist)
+### `set_juror_approval(juror, approved: bool)` (P0, MVP allowlist)
 - Signer: `admin`. Only used while `config.allowlist_jurors == true`.
 - P2: replace with a World ID attestation check (see `09-decisions-and-risks.md`).
 
@@ -24,7 +24,7 @@ amounts are USDC base units (6 decimals). `P0` = must ship, `P1` = should ship,
 
 ## Market creation
 
-### `create_price_market(args)` — P0
+### `create_price_market(args)` (P0)
 Args: `end_ts, name, feed_id, comparator, threshold, threshold_expo,
 max_conf_bps, max_delay_secs, rules_hash, resolver_rent_lamports`.
 
@@ -39,7 +39,7 @@ max_conf_bps, max_delay_secs, rules_hash, resolver_rent_lamports`.
 
 Errors: `InvalidEndTs`, `InvalidName`, `InvalidPriceRules`.
 
-### `create_optimistic_market(args)` — P0
+### `create_optimistic_market(args)` (P0)
 Same as above with kind = Optimistic and no price fields. `rules_hash` covers
 the full question text, resolution source description, and edge-case clauses.
 
@@ -57,7 +57,7 @@ the receipt page, which recomputes the hash client-side.
 
 ## Price path
 
-### `submit_price_evidence()` — P0
+### `submit_price_evidence()` (P0)
 Accounts: `vmarket`, `price_update: Account<PriceUpdateV2>` (Pyth receiver), `submitter`.
 
 Checks:
@@ -80,7 +80,7 @@ one anyone could find.
 Errors: `WrongMarketKind`, `NotExpired`, `WindowClosed`, `UnverifiedPrice`,
 `FeedMismatch`, `PublishTimeOutOfRange`, `ConfidenceTooWide`, `NotEarlier`.
 
-### `finalize_price()` — P0
+### `finalize_price()` (P0)
 - Permissionless. `status == PriceProposed && now >= phase_deadline`.
 - Outcome = compare(evidence_price (rescaled to threshold_expo), comparator, threshold).
   Ties use the comparator literally (`Gt` → equal is NO).
@@ -94,16 +94,16 @@ If `now > end_ts + max_delay_secs` and status == Created, `escalate_stale`
 
 ## Optimistic path
 
-### `propose_outcome(outcome: Side)` — P0
+### `propose_outcome(outcome: Side)` (P0)
 - `kind == Optimistic` (or escalated), `now >= end_ts`, status == Created.
 - Transfer `min_proposal_bond` from proposer to bond vault.
 - status = Proposed, `phase_deadline = now + challenge_window_secs`.
 
-### `finalize_undisputed()` — P0
+### `finalize_undisputed()` (P0)
 - Permissionless. status == Proposed, `now >= phase_deadline`.
 - Refund proposer bond. status = Finalized, `final_outcome = proposed_outcome`.
 
-### `dispute()` — P0
+### `dispute()` (P0)
 - status == Proposed, `now < phase_deadline`, disputer ≠ proposer.
 - Transfer equal bond. status = Voting, `phase_deadline = now + commit_secs`.
 
@@ -111,14 +111,14 @@ If `now > end_ts + max_delay_secs` and status == Created, `escalate_stale`
 
 ## Jury
 
-### `register_juror(stake: u64)` — P0
+### `register_juror(stake: u64)` (P0)
 - Creates `Juror`, transfers stake (≥ `min_juror_stake`) to stake vault.
 - MVP: `approved = false` until admin approves.
 
-### `withdraw_stake(amount)` — P1
+### `withdraw_stake(amount)` (P1)
 - Only if `active_disputes == 0`.
 
-### `commit_vote(commitment: [u8;32])` — P0
+### `commit_vote(commitment: [u8;32])` (P0)
 - Juror approved, stake ≥ min, status == Voting, `now < phase_deadline`.
 - Juror ≠ proposer and ≠ disputer.
 - `commitment = sha256(market_id_le || choice_u8 || salt[32] || juror_pubkey)`.
@@ -127,11 +127,11 @@ If `now > end_ts + max_delay_secs` and status == Created, `escalate_stale`
   the next `reveal_vote` (or a permissionless `advance_phase`) moves
   status → Revealing with `phase_deadline = old + reveal_secs`.
 
-### `reveal_vote(choice: Side, salt: [u8;32])` — P0
+### `reveal_vote(choice: Side, salt: [u8;32])` (P0)
 - status == Revealing (or Voting past commit deadline → auto-advance), within window.
 - Recompute and match commitment. Tally `yes_votes`/`no_votes`, `reveals += 1`.
 
-### `tally()` — P0
+### `tally()` (P0)
 - Permissionless, after reveal deadline.
 - If `reveals < jury_quorum`: extend one more commit+reveal round (once);
   if still short → proposal stands (proposer wins), disputer bond refunded.
@@ -140,7 +140,7 @@ If `now > end_ts + max_delay_secs` and status == Created, `escalate_stale`
   (split equally among them on `settle_vote`). Winner's bond refunded.
 - status = Finalized.
 
-### `settle_vote()` — P1
+### `settle_vote()` (P1)
 - Per juror, after tally. Majority voters: claim reward share. Minority voters
   and non-revealers: slash `slash_bps` of stake to the bond pool / treasury.
   `active_disputes -= 1`.
@@ -150,7 +150,7 @@ If `now > end_ts + max_delay_secs` and status == Created, `escalate_stale`
 
 ## Settlement
 
-### `execute_settlement()` — P0
+### `execute_settlement()` (P0)
 - Permissionless. status == Finalized.
 - CPI `pm_amm::resolve_market(final_outcome)` signed by resolver PDA.
 - status = Settled. Emit `MarketSettled { market_id, outcome, path, evidence..., rules_hash }`.
@@ -158,7 +158,7 @@ If `now > end_ts + max_delay_secs` and status == Created, `escalate_stale`
 
 ## Fallbacks
 
-### `escalate_stale()` — P1
+### `escalate_stale()` (P1)
 - Permissionless.
 - Price market, status == Created, `now > end_ts + max_delay_secs` → switch
   to optimistic path (status stays Created, `kind` effective = Optimistic, flag `escalated = true`).

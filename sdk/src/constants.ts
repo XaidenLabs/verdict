@@ -51,8 +51,8 @@ export const BTC_USD_FEED_ID = Buffer.from(
 );
 
 /**
- * The deployed Verdict program (see CLAUDE.md Status: this matches
- * target/deploy/verdict-keypair.json and the program's own `declare_id!`).
+ * The deployed Verdict program (matches target/deploy/verdict-keypair.json
+ * and the program's own `declare_id!`).
  * Override via the `Verdict` constructor if you're pointed at a different
  * deployment (e.g. your own devnet redeploy).
  */
@@ -67,7 +67,7 @@ export const VERDICT_PROGRAM_ID = new PublicKey(
  */
 export const MARKET_ID_OFFSET = 9_000_000_000n;
 
-// Seeds — must match programs/verdict/src/constants.rs and pm-AMM's state.rs exactly.
+// Seeds: must match programs/verdict/src/constants.rs and pm-AMM's state.rs exactly.
 export const SEED_RESOLVER = Buffer.from("resolver");
 export const SEED_VMARKET = Buffer.from("vmarket");
 export const SEED_CONFIG = Buffer.from("config");

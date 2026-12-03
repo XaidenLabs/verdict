@@ -1,4 +1,4 @@
-# 07 — SDK and frontend
+# 07: SDK and frontend
 
 > This file documents the SDK **as actually shipped** (published on npm as
 > `@verdict-protocol/sdk@0.1.x`), not the pre-build plan. If you're touching

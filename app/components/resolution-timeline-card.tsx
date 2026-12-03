@@ -23,7 +23,7 @@ const STAGES = [
 
 /**
  * A real illustration of Verdict's resolution state machine, not a
- * screenshot — there's no deployed UI to screenshot yet (docs/09: never
+ * screenshot: there's no deployed UI to screenshot yet (docs/09: never
  * fake data). This doubles as the explainer docs/07 asks for: "the
  * resolution timeline is the hero component."
  */

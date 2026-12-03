@@ -19,7 +19,7 @@ const features = [
     iconColor: "#a855f7",
     iconBg: "rgba(168,85,247,0.12)",
     title: "Program-Enforced Resolution",
-    desc: "A market's rules are structured, hashed, and locked on-chain at creation. Nobody — not Verdict, not the market creator — can change them later.",
+    desc: "A market's rules are structured, hashed, and locked on-chain at creation. Nobody, not Verdict, not the market creator, can change them later.",
     badge: "rules_hash: [u8; 32]",
   },
   {
@@ -27,7 +27,7 @@ const features = [
     iconColor: "#818cf8",
     iconBg: "rgba(129,140,248,0.12)",
     title: "Pyth Auto-Settlement",
-    desc: "Price questions settle themselves. Once a market expires, anyone can post a Pyth price update and push it through — earliest valid price wins.",
+    desc: "Price questions settle themselves. Once a market expires, anyone can post a Pyth price update and push it through; earliest valid price wins.",
     badge: "submitPriceEvidence()",
   },
   {
@@ -43,7 +43,7 @@ const features = [
     iconColor: "#4ade80",
     iconBg: "rgba(74,222,128,0.12)",
     title: "Staked Jury, Commit-Reveal",
-    desc: "A disputed proposal goes to staked jurors who vote one person, one vote — commit, then reveal, so nobody can copy the leading answer.",
+    desc: "A disputed proposal goes to staked jurors who vote one person, one vote: commit, then reveal, so nobody can copy the leading answer.",
     badge: "commitVote() · revealVote()",
   },
   {
@@ -51,7 +51,7 @@ const features = [
     iconColor: "#eab308",
     iconBg: "rgba(234,179,8,0.12)",
     title: "Public Receipts",
-    desc: "Every settled market has a verifiable record of exactly why it paid out — rules hash, evidence, vote tally — readable with no wallet required.",
+    desc: "Every settled market has a verifiable record of exactly why it paid out: rules hash, evidence, vote tally, all readable with no wallet required.",
     badge: "getReceipt()",
   },
   {
@@ -59,7 +59,7 @@ const features = [
     iconColor: "#c084fc",
     iconBg: "rgba(192,132,252,0.12)",
     title: "CPI-Native Integration",
-    desc: "Verdict creates every market it resolves via CPI into pm-AMM, with its own resolver PDA as the on-chain authority — never a human admin key.",
+    desc: "Verdict creates every market it resolves via CPI into pm-AMM, with its own resolver PDA as the on-chain authority, never a human admin key.",
     badge: "pm_amm::resolve_market",
   },
   {
@@ -146,7 +146,7 @@ export function MarketingFeatures() {
               }}
             >
               Verdict replaces &quot;trust one account to decide who won&quot; with
-              rules enforced by the program itself — from price feeds to a jury
+              rules enforced by the program itself, from price feeds to a jury
               of your peers.
             </p>
           </motion.div>

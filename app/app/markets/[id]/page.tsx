@@ -21,7 +21,7 @@ export default async function MarketPage({
   return (
     <AppShell
       title={`Market #${id}`}
-      description="Trade on pm-AMM, watch the resolution timeline, and act on whichever step is next — all read directly from the account, live."
+      description="Trade on pm-AMM, watch the resolution timeline, and act on whichever step is next, all read directly from the account, live."
     >
       {marketId >= 0n ? (
         <MarketDetail marketId={marketId} />

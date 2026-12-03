@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { readOnlyVerdictClient } from "@/lib/verdict-client";
 
 function fmtTs(ts: bigint): string {
-  return ts === 0n ? "—" : new Date(Number(ts) * 1000).toLocaleString();
+  return ts === 0n ? "Not yet" : new Date(Number(ts) * 1000).toLocaleString();
 }
 
 function explorerLink(address: string): string {

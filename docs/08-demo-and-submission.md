@@ -1,4 +1,4 @@
-# 08 — Demo and submission
+# 08: Demo and submission
 
 ## Demo video (2:30–3:00 max)
 

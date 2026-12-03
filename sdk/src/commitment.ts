@@ -30,7 +30,7 @@ export function computeCommitment(
   );
 }
 
-/** A fresh random 32-byte salt for a commit. Save it locally — reveal needs it back. */
+/** A fresh random 32-byte salt for a commit. Save it locally; reveal needs it back. */
 export function generateSalt(): Buffer {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);

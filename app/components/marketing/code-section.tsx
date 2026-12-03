@@ -55,7 +55,7 @@ export function MarketingCodeSection() {
           >
             Not every question has a price to read. Verdict supports automatic
             settlement for anything Pyth already tracks, and bonded
-            optimistic settlement — with a jury fallback — for anything it
+            optimistic settlement, with a jury fallback, for anything it
             doesn&apos;t.
           </p>
 

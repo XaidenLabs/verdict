@@ -198,8 +198,8 @@ export function JurorPanel() {
         <CardHeader>
           <CardTitle>Commit a vote</CardTitle>
           <CardDescription>
-            A random salt is generated locally, saved to this browser, and downloaded as a backup file —
-            you need it to reveal later.
+            A random salt is generated locally, saved to this browser, and downloaded as a backup file.
+            You need it to reveal later.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-end gap-3">

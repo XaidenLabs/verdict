@@ -5,7 +5,7 @@ export default function JuryPage() {
   return (
     <AppShell
       title="Jury"
-      description="Register, stake, and vote one person, one vote on disputed markets — commit now, reveal once the window opens."
+      description="Register, stake, and vote one person, one vote on disputed markets. Commit now, reveal once the window opens."
     >
       <JurorPanel />
     </AppShell>

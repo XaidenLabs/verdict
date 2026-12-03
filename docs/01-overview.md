@@ -1,4 +1,4 @@
-# 01 — Overview: what Verdict is and why it wins
+# 01: Overview - what Verdict is and why it wins
 
 ## One-liner
 

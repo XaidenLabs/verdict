@@ -1,11 +1,11 @@
-# 05 — Build plan
+# 05: Build plan
 
-Solo Rust dev (Alfred) + Claude Code. Deadline **Dec 8, 10:00 PM WAT**;
+Solo Rust dev (Alfred). Deadline **Dec 8, 10:00 PM WAT**;
 internal submit target **Dec 8, 6:00 PM WAT**.
 
 ## Priorities
 
-**P0 — the product doesn't exist without these**
+**P0: the product doesn't exist without these**
 1. Day 1 integration proof (`02-pm-amm-integration.md`)
 2. `initialize_config`, `create_price_market`, `create_optimistic_market`
 3. Price path: `submit_price_evidence`, `finalize_price`
@@ -15,20 +15,20 @@ internal submit target **Dec 8, 6:00 PM WAT**.
 7. Devnet deploy + keeper script + SDK + frontend (Studio, market page, juror app, receipt)
 8. Demo video, README, submission
 
-**P1 — ship if on schedule**
+**P1: ship if on schedule**
 - `settle_vote` with slashing and rewards, `withdraw_stake`, `escalate_stale`,
   `update_config`
 - Upstream PR to pm-AMM: LiteSVM resolve → claim tests
 - Second price feed (BTC/USD)
 
-**P2 — only if ahead**
+**P2: only if ahead**
 - World ID verification for jurors (off-chain proof check → signed attestation)
 - Upstream PR proposing a Void outcome for pm-AMM
 - AI-assisted rule drafting in Market Studio (suggests fields, never decides)
 
 ## Day by day
 
-| Day | Alfred + Claude Code (on-chain) | Frontend/SDK (Claude) | Done when |
+| Day | On-chain | Frontend/SDK | Done when |
 |---|---|---|---|
 | **Tue Dec 1** | Toolchain, build pm-AMM, fixtures, Day 1 LiteSVM test | Repo scaffold, SDK skeleton, Next.js shell | Day 1 test green |
 | **Wed Dec 2** | Config + both create instructions + Pyth price path, all tested | Market Studio (form → rules JSON → hash preview) | Price market settles in LiteSVM with a real Pyth `PriceUpdateV2` fixture |
@@ -52,4 +52,4 @@ internal submit target **Dec 8, 6:00 PM WAT**.
 - Implemented per `04-protocol-spec.md`
 - Happy path + every listed error has a LiteSVM test
 - IDL regenerated, SDK method added
-- `CLAUDE.md` status updated
+- Status notes updated

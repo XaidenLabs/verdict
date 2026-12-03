@@ -20,7 +20,7 @@ function stageIndex(status: VerdictMarket["status"]): number {
 }
 
 function fmtTs(ts: bigint): string {
-  if (ts === 0n) return "—";
+  if (ts === 0n) return "Not yet";
   return new Date(Number(ts) * 1000).toLocaleString();
 }
 

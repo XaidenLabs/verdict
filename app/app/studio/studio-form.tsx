@@ -23,7 +23,7 @@ import { canonicalRulesJson, rulesHashHex, type MarketRules } from "@/lib/rules"
 type Kind = "price" | "optimistic";
 
 /** pm-AMM authority's rent for market + yes/no mints + vault + 2 Metaplex
- * metadata accounts (CLAUDE.md: "budget ~0.05 SOL; measure in tests"). */
+ * metadata accounts (budget ~0.05 SOL, measured in tests). */
 const RESOLVER_RENT_LAMPORTS = 60_000_000n;
 /** Threshold is stored as an integer at this exponent (cents), independent
  * of whatever exponent the Pyth price update happens to report at -
@@ -324,7 +324,7 @@ export function StudioForm() {
       <Card>
         <CardHeader>
           <CardTitle>Canonical rules</CardTitle>
-          <CardDescription>What gets hashed — updates as you type</CardDescription>
+          <CardDescription>What gets hashed, updates as you type</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <pre className="max-h-80 overflow-auto rounded-lg border bg-muted/40 p-4 text-xs leading-5">

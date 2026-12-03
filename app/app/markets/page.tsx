@@ -94,7 +94,7 @@ export default function MarketsPage() {
   return (
     <AppShell
       title="Markets"
-      description="Every Verdict market on devnet, read directly from the program — no indexer, no wallet required to browse."
+      description="Every Verdict market on devnet, read directly from the program. No indexer, no wallet required to browse."
     >
       {error ? (
         <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">

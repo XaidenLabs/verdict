@@ -1,4 +1,4 @@
-# 02 — pm-AMM integration (source of truth for anything touching pm-AMM)
+# 02: pm-AMM integration (source of truth for anything touching pm-AMM)
 
 Source: https://github.com/Mattdgn/pm-amm, read at commit `3faa955` (May 25 2026).
 MIT licensed. Built by @mattdgn for the $PREDICT hackathon on justspark.fun.
@@ -101,7 +101,7 @@ Holders ──claim_winnings──▶ pm-AMM directly
 let id = market_id.to_le_bytes();
 let seeds: &[&[u8]] = &[RESOLVER_SEED, &id, &[vmarket.resolver_bump]];
 let cpi = CpiContext::new_with_signer(
-    ctx.accounts.pm_amm_program.to_account_info(), // or .key() — check Anchor 1.0 signature
+    ctx.accounts.pm_amm_program.to_account_info(), // or .key(); check Anchor 1.0 signature
     pm_amm::cpi::accounts::ResolveMarket {
         signer: ctx.accounts.resolver.to_account_info(),
         market: ctx.accounts.pm_market.to_account_info(),

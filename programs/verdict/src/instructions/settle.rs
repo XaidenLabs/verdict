@@ -9,7 +9,7 @@ use crate::constants::RESOLVER_SEED;
 ///
 /// Day 1 scope: the outcome is passed in directly by the caller. Real
 /// rule verification (Pyth evidence / finalized dispute) lands with the
-/// price and optimistic paths — see docs/04-protocol-spec.md `execute_settlement`.
+/// price and optimistic paths; see docs/04-protocol-spec.md `execute_settlement`.
 pub fn settle(ctx: Context<Settle>, market_id: u64, outcome: Side) -> Result<()> {
     let id = market_id.to_le_bytes();
     let seeds: &[&[u8]] = &[RESOLVER_SEED, &id, &[ctx.bumps.resolver]];
