@@ -61,42 +61,43 @@ export function ReceiptView({ marketId }: { marketId: bigint }) {
   }
 
   if (error) {
-    return (
-      <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-        Couldn&apos;t reach devnet: {error}
-      </p>
-    );
+    return <p className="vd-docs-warning">Couldn&apos;t reach devnet: {error}</p>;
   }
   if (!market) {
     return (
-      <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-        Market #{marketId.toString()} doesn&apos;t exist on devnet in this environment.
-      </p>
+      <div className="vd-docs-card">
+        <p style={{ color: "var(--vd-text-muted)", fontSize: "0.9rem" }}>
+          Market #{marketId.toString()} doesn&apos;t exist on devnet in this environment.
+        </p>
+      </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="rounded-xl border border-border bg-card p-5">
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-          Settlement
-        </p>
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">Status</dt>
+    <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+      <div className="vd-docs-card">
+        <p className="vd-section-label">Settlement</p>
+        <dl className="vd-dl">
+          <dt>Status</dt>
           <dd>{market.status}</dd>
-          <dt className="text-muted-foreground">Final outcome</dt>
-          <dd className="font-semibold">
+          <dt>Final outcome</dt>
+          <dd style={{ fontWeight: 600 }}>
             {market.status === "finalized" || market.status === "settled"
               ? market.finalOutcome.toUpperCase()
               : "not decided yet"}
           </dd>
-          <dt className="text-muted-foreground">Finalized</dt>
+          <dt>Finalized</dt>
           <dd>{fmtTs(market.finalizedAt)}</dd>
-          <dt className="text-muted-foreground">Settled</dt>
+          <dt>Settled</dt>
           <dd>{fmtTs(market.settledAt)}</dd>
-          <dt className="text-muted-foreground">pm-AMM market</dt>
+          <dt>pm-AMM market</dt>
           <dd>
-            <a href={explorerLink(market.pmMarket.toBase58())} target="_blank" rel="noopener noreferrer" className="underline">
+            <a
+              href={explorerLink(market.pmMarket.toBase58())}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--vd-brand-light)", textDecoration: "underline" }}
+            >
               {market.pmMarket.toBase58()}
             </a>
           </dd>
@@ -104,41 +105,43 @@ export function ReceiptView({ marketId }: { marketId: bigint }) {
       </div>
 
       {market.kind === "price" ? (
-        <div className="rounded-xl border border-border bg-card p-5">
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            Price evidence
-          </p>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-            <dt className="text-muted-foreground">Rule</dt>
+        <div className="vd-docs-card">
+          <p className="vd-section-label">Price evidence</p>
+          <dl className="vd-dl">
+            <dt>Rule</dt>
             <dd>
               {market.comparator} {market.threshold.toString()} (×10^{market.thresholdExpo})
             </dd>
-            <dt className="text-muted-foreground">Observed price</dt>
+            <dt>Observed price</dt>
             <dd>
               {market.evidencePrice.toString()} (×10^{market.evidenceExpo}), conf ±
               {market.evidenceConf.toString()}
             </dd>
-            <dt className="text-muted-foreground">Publish time</dt>
+            <dt>Publish time</dt>
             <dd>{fmtTs(market.evidencePublishTime)}</dd>
-            <dt className="text-muted-foreground">Submitted by</dt>
-            <dd className="break-all font-mono text-xs">{market.evidenceSubmitter.toBase58()}</dd>
+            <dt>Submitted by</dt>
+            <dd style={{ wordBreak: "break-all", fontFamily: "Fira Code, monospace", fontSize: "0.72rem" }}>
+              {market.evidenceSubmitter.toBase58()}
+            </dd>
           </dl>
         </div>
       ) : (
-        <div className="rounded-xl border border-border bg-card p-5">
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            Optimistic / jury path
-          </p>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-            <dt className="text-muted-foreground">Proposer</dt>
-            <dd className="break-all font-mono text-xs">{market.proposer.toBase58()}</dd>
-            <dt className="text-muted-foreground">Proposed outcome</dt>
+        <div className="vd-docs-card">
+          <p className="vd-section-label">Optimistic / jury path</p>
+          <dl className="vd-dl">
+            <dt>Proposer</dt>
+            <dd style={{ wordBreak: "break-all", fontFamily: "Fira Code, monospace", fontSize: "0.72rem" }}>
+              {market.proposer.toBase58()}
+            </dd>
+            <dt>Proposed outcome</dt>
             <dd>{market.proposedOutcome.toUpperCase()}</dd>
             {!market.disputer.equals(PublicKey.default) && (
               <>
-                <dt className="text-muted-foreground">Disputer</dt>
-                <dd className="break-all font-mono text-xs">{market.disputer.toBase58()}</dd>
-                <dt className="text-muted-foreground">Jury votes</dt>
+                <dt>Disputer</dt>
+                <dd style={{ wordBreak: "break-all", fontFamily: "Fira Code, monospace", fontSize: "0.72rem" }}>
+                  {market.disputer.toBase58()}
+                </dd>
+                <dt>Jury votes</dt>
                 <dd>
                   {market.yesVotes} YES / {market.noVotes} NO ({market.reveals} revealed of{" "}
                   {market.commits} committed)
@@ -149,19 +152,18 @@ export function ReceiptView({ marketId }: { marketId: bigint }) {
         </div>
       )}
 
-      <div className="rounded-xl border border-border bg-card p-5">
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-          Rules hash committed on-chain
-        </p>
-        <p className="mt-2 break-all rounded-lg bg-muted p-3 font-mono text-xs">
+      <div className="vd-docs-card">
+        <p className="vd-section-label">Rules hash committed on-chain</p>
+        <p className="vd-codeblock" style={{ wordBreak: "break-all" }}>
           {market.rulesHash.toString("hex")}
         </p>
-        <p className="mt-4 text-xs text-muted-foreground">
+        <p style={{ marginTop: "1rem", fontSize: "0.78rem", color: "var(--vd-text-muted)" }}>
           Paste the canonical rules JSON (from when this market was created in
           Studio) to verify it hashes to exactly the value above.
         </p>
         <Textarea
-          className="mt-2 font-mono text-xs"
+          className="vd-input"
+          style={{ marginTop: "0.5rem", fontFamily: "Fira Code, monospace", fontSize: "0.78rem" }}
           rows={6}
           value={rulesInput}
           onChange={(e) => {
@@ -170,23 +172,21 @@ export function ReceiptView({ marketId }: { marketId: bigint }) {
           }}
           placeholder='{"version":1,"question":"...","kind":"price",...}'
         />
-        <button
-          type="button"
-          onClick={verify}
-          className="mt-2 rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-accent"
-        >
+        <button type="button" onClick={verify} className="vd-btn vd-btn-secondary" style={{ marginTop: "0.75rem" }}>
           Verify
         </button>
         {verification === "match" && (
-          <p className="mt-2 text-sm text-emerald-600 dark:text-emerald-400">
+          <p style={{ marginTop: "0.5rem", fontSize: "0.85rem", color: "#4ade80" }}>
             ✓ Matches the on-chain rules hash exactly.
           </p>
         )}
         {verification === "mismatch" && (
-          <p className="mt-2 text-sm text-destructive">✗ Does not match - this is not the rules that governed this market.</p>
+          <p style={{ marginTop: "0.5rem", fontSize: "0.85rem", color: "#f87171" }}>
+            ✗ Does not match — this is not the rules that governed this market.
+          </p>
         )}
         {verification === "invalid-json" && (
-          <p className="mt-2 text-sm text-destructive">That isn&apos;t valid JSON.</p>
+          <p style={{ marginTop: "0.5rem", fontSize: "0.85rem", color: "#f87171" }}>That isn&apos;t valid JSON.</p>
         )}
       </div>
     </div>

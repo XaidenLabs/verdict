@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { SiteHeader } from "@/components/site-header";
+import { DashboardShell } from "@/components/dashboard/shell";
 import { readOnlyVerdictClient } from "@/lib/verdict-client";
 import type { VerdictMarket } from "@verdict-protocol/sdk";
 
@@ -19,15 +19,11 @@ const STATUS_LABEL: Record<VerdictMarket["status"], string> = {
 function StatusChip({ status }: { status: VerdictMarket["status"] }) {
   const tone =
     status === "settled"
-      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+      ? "vd-pill-success"
       : status === "voting" || status === "revealing"
-        ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-        : "bg-muted text-muted-foreground";
-  return (
-    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${tone}`}>
-      {STATUS_LABEL[status]}
-    </span>
-  );
+        ? "vd-pill-warning"
+        : "vd-pill-neutral";
+  return <span className={`vd-pill ${tone}`}>{STATUS_LABEL[status]}</span>;
 }
 
 export default function MarketsPage() {
@@ -50,54 +46,53 @@ export default function MarketsPage() {
   }, []);
 
   return (
-    <div className="flex flex-1 flex-col bg-background">
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-28 pb-24 sm:px-8">
-        <h1 className="text-3xl font-semibold tracking-tight">Markets</h1>
-        <p className="mt-2 max-w-xl text-muted-foreground">
-          Every Verdict market on devnet, read directly from the program - no
-          indexer, no wallet required to browse.
-        </p>
-
-        <div className="mt-10">
-          {error ? (
-            <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-              Couldn&apos;t reach devnet: {error}
-            </p>
-          ) : markets === null ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
-          ) : markets.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-              No markets yet. Verdict isn&apos;t deployed to devnet in this
-              environment, or none have been created - create one in{" "}
-              <Link href="/studio" className="underline">
-                Studio
-              </Link>
-              .
-            </p>
-          ) : (
-            <ul className="divide-y divide-border rounded-xl border border-border">
-              {markets.map((m) => (
-                <li key={m.marketId.toString()}>
-                  <Link
-                    href={`/markets/${m.marketId}`}
-                    className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-accent"
-                  >
-                    <div>
-                      <p className="font-medium">Market #{m.marketId.toString()}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {m.kind === "price" ? "Price question" : "Optimistic"} ·{" "}
-                        {m.pmMarket.toBase58().slice(0, 8)}…
-                      </p>
-                    </div>
-                    <StatusChip status={m.status} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+    <DashboardShell
+      title="Markets"
+      subtitle="Every Verdict market on devnet, read directly from the program — no indexer, no wallet required to browse."
+    >
+      {error ? (
+        <p className="vd-docs-warning">Couldn&apos;t reach devnet: {error}</p>
+      ) : markets === null ? (
+        <p style={{ color: "var(--vd-text-muted)", fontSize: "0.9rem" }}>Loading…</p>
+      ) : markets.length === 0 ? (
+        <div className="vd-docs-card">
+          <p style={{ color: "var(--vd-text-muted)", fontSize: "0.9rem" }}>
+            No markets yet. Create one in{" "}
+            <Link href="/studio" style={{ color: "var(--vd-brand-light)", textDecoration: "underline" }}>
+              Studio
+            </Link>
+            .
+          </p>
         </div>
-      </main>
-    </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+          {markets.map((m) => (
+            <Link
+              key={m.marketId.toString()}
+              href={`/markets/${m.marketId}`}
+              className="vd-docs-card"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "1rem",
+                textDecoration: "none",
+              }}
+            >
+              <div>
+                <p style={{ fontWeight: 600, color: "white", fontSize: "0.95rem" }}>
+                  Market #{m.marketId.toString()}
+                </p>
+                <p style={{ fontSize: "0.78rem", color: "var(--vd-text-muted)", marginTop: "0.2rem" }}>
+                  {m.kind === "price" ? "Price question" : "Optimistic"} ·{" "}
+                  {m.pmMarket.toBase58().slice(0, 8)}…
+                </p>
+              </div>
+              <StatusChip status={m.status} />
+            </Link>
+          ))}
+        </div>
+      )}
+    </DashboardShell>
   );
 }

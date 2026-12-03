@@ -4,9 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { BTC_USD_FEED_ID, MOCK_USDC_MINT_DEVNET, SOL_USD_FEED_ID } from "@verdict-protocol/sdk";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -33,6 +31,17 @@ function defaultEndTs(): string {
   const d = new Date(Date.now() + 24 * 3600 * 1000);
   d.setSeconds(0, 0);
   return d.toISOString().slice(0, 16);
+}
+
+function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      style={{ display: "block", fontSize: "0.78rem", color: "var(--vd-text-muted)", marginBottom: "0.3rem" }}
+    >
+      {children}
+    </label>
+  );
 }
 
 export function StudioForm() {
@@ -157,39 +166,37 @@ export function StudioForm() {
     nameValid && (kind === "optimistic" || feedSupported) && connected && !creating;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
-      <div className="flex flex-col gap-6">
-        <div className="flex gap-2">
+    <div style={{ display: "grid", gap: "2rem", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+        <div style={{ display: "flex", gap: "0.5rem" }}>
           {(["price", "optimistic"] as const).map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setKind(k)}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
-                kind === k
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border text-muted-foreground hover:bg-accent"
-              }`}
+              className={`vd-segment ${kind === k ? "vd-segment-active" : ""}`}
             >
               {k === "price" ? "Price question" : "Optimistic / anything else"}
             </button>
           ))}
         </div>
 
-        <div className="grid gap-2">
+        <div>
           <Label htmlFor="question">Question</Label>
           <Textarea
             id="question"
+            className="vd-input"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             rows={2}
           />
         </div>
 
-        <div className="grid gap-2">
+        <div>
           <Label htmlFor="end_ts">Expires</Label>
           <Input
             id="end_ts"
+            className="vd-input"
             type="datetime-local"
             value={endTsLocal}
             onChange={(e) => setEndTsLocal(e.target.value)}
@@ -198,11 +205,11 @@ export function StudioForm() {
 
         {kind === "price" ? (
           <>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+              <div>
                 <Label htmlFor="feed">Pyth feed</Label>
                 <Select value={feedId} onValueChange={setFeedId}>
-                  <SelectTrigger id="feed" className="w-full">
+                  <SelectTrigger id="feed" className="vd-input w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -211,10 +218,10 @@ export function StudioForm() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="grid gap-2">
+              <div>
                 <Label htmlFor="comparator">Comparator</Label>
                 <Select value={comparator} onValueChange={(v) => setComparator(v as typeof comparator)}>
-                  <SelectTrigger id="comparator" className="w-full">
+                  <SelectTrigger id="comparator" className="vd-input w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -227,21 +234,23 @@ export function StudioForm() {
               </div>
             </div>
 
-            <div className="grid gap-2">
+            <div>
               <Label htmlFor="threshold">Threshold ($)</Label>
               <Input
                 id="threshold"
+                className="vd-input"
                 value={threshold}
                 onChange={(e) => setThreshold(e.target.value)}
                 inputMode="decimal"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+              <div>
                 <Label htmlFor="max_delay">Max delay (secs)</Label>
                 <Input
                   id="max_delay"
+                  className="vd-input"
                   type="number"
                   value={maxDelaySecs}
                   onChange={(e) => setMaxDelaySecs(Number(e.target.value))}
@@ -249,10 +258,11 @@ export function StudioForm() {
                   max={3600}
                 />
               </div>
-              <div className="grid gap-2">
+              <div>
                 <Label htmlFor="max_conf">Max conf (bps)</Label>
                 <Input
                   id="max_conf"
+                  className="vd-input"
                   type="number"
                   value={maxConfBps}
                   onChange={(e) => setMaxConfBps(Number(e.target.value))}
@@ -264,19 +274,21 @@ export function StudioForm() {
           </>
         ) : (
           <>
-            <div className="grid gap-2">
+            <div>
               <Label htmlFor="source">Resolution source</Label>
               <Textarea
                 id="source"
+                className="vd-input"
                 value={resolutionSource}
                 onChange={(e) => setResolutionSource(e.target.value)}
                 rows={2}
               />
             </div>
-            <div className="grid gap-2">
+            <div>
               <Label htmlFor="edge_cases">Edge cases</Label>
               <Textarea
                 id="edge_cases"
+                className="vd-input"
                 value={edgeCases}
                 onChange={(e) => setEdgeCases(e.target.value)}
                 rows={3}
@@ -285,10 +297,11 @@ export function StudioForm() {
           </>
         )}
 
-        <div className="grid gap-2">
+        <div>
           <Label htmlFor="fallback">Fallback</Label>
           <Textarea
             id="fallback"
+            className="vd-input"
             value={fallback}
             onChange={(e) => setFallback(e.target.value)}
             rows={2}
@@ -296,40 +309,41 @@ export function StudioForm() {
         </div>
 
         {!nameValid && (
-          <p className="text-xs text-destructive">
+          <p style={{ fontSize: "0.78rem", color: "#f87171" }}>
             Question must be 1–64 bytes when UTF-8 encoded ({nameBytes}/64).
           </p>
         )}
 
-        <div className="flex items-center gap-3">
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
           {connected ? (
-            <Button disabled={!canCreate} onClick={createMarket} className="w-fit">
+            <button
+              type="button"
+              className="vd-btn vd-btn-primary"
+              disabled={!canCreate}
+              onClick={createMarket}
+            >
               {creating ? "Creating…" : "Create market"}
-            </Button>
+            </button>
           ) : (
             <>
-              <p className="text-sm text-muted-foreground">Connect a wallet to create.</p>
+              <p style={{ fontSize: "0.85rem", color: "var(--vd-text-muted)" }}>Connect a wallet to create.</p>
               <WalletButton />
             </>
           )}
         </div>
-        {createError && <p className="text-xs text-destructive">{createError}</p>}
+        {createError && <p style={{ fontSize: "0.78rem", color: "#f87171" }}>{createError}</p>}
       </div>
 
-      <div className="flex flex-col gap-4">
+      <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            Canonical rules (what gets hashed)
-          </p>
-          <pre className="mt-2 max-h-80 overflow-auto rounded-xl border border-border bg-card p-4 text-xs leading-5">
+          <p className="vd-section-label">Canonical rules (what gets hashed)</p>
+          <pre className="vd-codeblock" style={{ maxHeight: "20rem" }}>
             {JSON.stringify(JSON.parse(json), null, 2)}
           </pre>
         </div>
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            rules_hash (sha256, committed on-chain)
-          </p>
-          <p className="mt-2 break-all rounded-xl border border-border bg-card p-4 font-mono text-xs">
+          <p className="vd-section-label">rules_hash (sha256, committed on-chain)</p>
+          <p className="vd-codeblock" style={{ wordBreak: "break-all" }}>
             {hash ?? "computing…"}
           </p>
         </div>

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { PublicKey } from "@solana/web3.js";
 import { useWallet } from "@solana/wallet-adapter-react";
 import type { Config, VerdictMarket } from "@verdict-protocol/sdk";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { WalletButton } from "@/components/wallet-button";
 import { fetchConfig, readOnlyVerdictClient } from "@/lib/verdict-client";
@@ -74,19 +73,17 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
     }
   }
 
-  if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (loading) return <p style={{ color: "var(--vd-text-muted)", fontSize: "0.9rem" }}>Loading…</p>;
   if (error && !market) {
-    return (
-      <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-        Couldn&apos;t reach devnet: {error}
-      </p>
-    );
+    return <p className="vd-docs-warning">Couldn&apos;t reach devnet: {error}</p>;
   }
   if (!market) {
     return (
-      <p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-        Market #{marketId.toString()} doesn&apos;t exist on devnet in this environment.
-      </p>
+      <div className="vd-docs-card">
+        <p style={{ color: "var(--vd-text-muted)", fontSize: "0.9rem" }}>
+          Market #{marketId.toString()} doesn&apos;t exist on devnet in this environment.
+        </p>
+      </div>
     );
   }
 
@@ -95,22 +92,16 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
   const phaseOpen = now < market.phaseDeadline;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[2fr_1fr]">
-      <div className="flex flex-col gap-8">
+    <div style={{ display: "grid", gap: "2.5rem", gridTemplateColumns: "2fr 1fr" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", minWidth: 0 }}>
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            Resolution timeline
-          </p>
-          <ol className="mt-4 flex flex-wrap gap-2">
+          <p className="vd-section-label">Resolution timeline</p>
+          <ol style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", padding: 0, listStyle: "none" }}>
             {STAGES.map((s, i) => (
               <li
                 key={s}
-                className={`rounded-full px-3 py-1 text-xs font-medium ${
-                  i < current
-                    ? "bg-muted text-muted-foreground"
-                    : i === current
-                      ? "bg-foreground text-background"
-                      : "border border-dashed border-border text-muted-foreground/60"
+                className={`vd-stage-chip ${
+                  i < current ? "vd-stage-done" : i === current ? "vd-stage-current" : "vd-stage-upcoming"
                 }`}
               >
                 {s}
@@ -119,49 +110,48 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
           </ol>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-5">
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            Trade
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Verdict only resolves this market - trading YES/NO happens on the
+        <div className="vd-docs-card">
+          <p className="vd-section-label">Trade</p>
+          <p style={{ fontSize: "0.85rem", color: "var(--vd-text-muted)" }}>
+            Verdict only resolves this market — trading YES/NO happens on the
             underlying pm-AMM market itself, via its own swap instruction.
           </p>
           <a
             href={explorerLink(market.pmMarket)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 inline-block text-sm underline"
+            style={{ display: "inline-block", marginTop: "0.75rem", fontSize: "0.85rem", color: "var(--vd-brand-light)", textDecoration: "underline" }}
           >
             View pm-AMM market on Explorer ↗
           </a>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-5">
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            Actions
-          </p>
+        <div className="vd-docs-card">
+          <p className="vd-section-label">Actions</p>
 
           {!connected ? (
-            <div className="mt-3 flex items-center gap-3">
-              <p className="text-sm text-muted-foreground">Connect a wallet to act on this market.</p>
+            <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+              <p style={{ fontSize: "0.85rem", color: "var(--vd-text-muted)" }}>Connect a wallet to act on this market.</p>
               <WalletButton />
             </div>
           ) : (
-            <div className="mt-3 flex flex-col gap-3">
+            <div style={{ marginTop: "0.5rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
               {market.status === "created" && market.kind === "price" && !market.escalated && (
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                  <div className="flex-1">
-                    <label className="text-xs text-muted-foreground">
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: "0.5rem" }}>
+                  <div style={{ flex: 1, minWidth: "220px" }}>
+                    <label style={{ fontSize: "0.78rem", color: "var(--vd-text-muted)", display: "block", marginBottom: "0.3rem" }}>
                       Pyth PriceUpdateV2 account (devnet)
                     </label>
                     <Input
+                      className="vd-input"
                       value={priceUpdateInput}
                       onChange={(e) => setPriceUpdateInput(e.target.value)}
                       placeholder="base58 pubkey"
                     />
                   </div>
-                  <Button
+                  <button
+                    type="button"
+                    className="vd-btn vd-btn-primary"
                     disabled={busy !== null || !priceUpdateInput}
                     onClick={() =>
                       verdict &&
@@ -175,22 +165,26 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
                     }
                   >
                     Submit price evidence
-                  </Button>
+                  </button>
                 </div>
               )}
 
               {market.status === "priceProposed" && (
-                <Button
+                <button
+                  type="button"
+                  className="vd-btn vd-btn-primary"
                   disabled={busy !== null || phaseOpen}
                   onClick={() => verdict && run("finalize price", () => verdict.finalizePrice(marketId))}
                 >
                   {phaseOpen ? `Challenge window open until ${fmtTs(market.phaseDeadline)}` : "Finalize price"}
-                </Button>
+                </button>
               )}
 
               {market.status === "created" && (market.kind === "optimistic" || market.escalated) && config && (
-                <div className="flex gap-2">
-                  <Button
+                <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <button
+                    type="button"
+                    className="vd-btn vd-btn-primary"
                     disabled={busy !== null}
                     onClick={() =>
                       verdict &&
@@ -200,9 +194,10 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
                     }
                   >
                     Propose YES
-                  </Button>
-                  <Button
-                    variant="outline"
+                  </button>
+                  <button
+                    type="button"
+                    className="vd-btn vd-btn-secondary"
                     disabled={busy !== null}
                     onClick={() =>
                       verdict &&
@@ -212,7 +207,7 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
                     }
                   >
                     Propose NO
-                  </Button>
+                  </button>
                 </div>
               )}
 
@@ -220,17 +215,21 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
                 market.kind === "price" &&
                 !market.escalated &&
                 now > market.endTs + market.maxDelaySecs && (
-                  <Button
+                  <button
+                    type="button"
+                    className="vd-btn vd-btn-primary"
                     disabled={busy !== null}
                     onClick={() => verdict && run("escalate", () => verdict.escalateStale(marketId))}
                   >
                     Escalate stale price market
-                  </Button>
+                  </button>
                 )}
 
               {market.status === "proposed" && config && (
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <Button
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                  <button
+                    type="button"
+                    className="vd-btn vd-btn-primary"
                     disabled={busy !== null || !phaseOpen}
                     onClick={() =>
                       verdict &&
@@ -238,9 +237,10 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
                     }
                   >
                     {phaseOpen ? "Dispute" : "Challenge window closed"}
-                  </Button>
-                  <Button
-                    variant="outline"
+                  </button>
+                  <button
+                    type="button"
+                    className="vd-btn vd-btn-secondary"
                     disabled={busy !== null || phaseOpen}
                     onClick={() =>
                       verdict &&
@@ -250,14 +250,14 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
                     }
                   >
                     Finalize undisputed
-                  </Button>
+                  </button>
                 </div>
               )}
 
               {(market.status === "voting" || market.status === "revealing") && (
-                <p className="text-sm text-muted-foreground">
-                  In jury voting - see the{" "}
-                  <Link href="/jury" className="underline">
+                <p style={{ fontSize: "0.85rem", color: "var(--vd-text-muted)" }}>
+                  In jury voting — see the{" "}
+                  <Link href="/jury" style={{ color: "var(--vd-brand-light)", textDecoration: "underline" }}>
                     Jury
                   </Link>{" "}
                   page.
@@ -265,33 +265,35 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
               )}
 
               {market.status === "finalized" && (
-                <Button
+                <button
+                  type="button"
+                  className="vd-btn vd-btn-primary"
                   disabled={busy !== null}
-                  onClick={() =>
-                    verdict &&
-                    run("execute settlement", () => verdict.settle(marketId))
-                  }
+                  onClick={() => verdict && run("execute settlement", () => verdict.settle(marketId))}
                 >
                   Execute settlement
-                </Button>
+                </button>
               )}
 
               {market.status === "settled" && (
-                <Link href={`/receipt/${marketId}`} className="text-sm underline">
+                <Link
+                  href={`/receipt/${marketId}`}
+                  style={{ fontSize: "0.85rem", color: "var(--vd-brand-light)", textDecoration: "underline" }}
+                >
                   View receipt →
                 </Link>
               )}
             </div>
           )}
 
-          {busy && <p className="mt-3 text-sm text-muted-foreground">Sending {busy}…</p>}
-          {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
+          {busy && <p style={{ marginTop: "0.75rem", fontSize: "0.85rem", color: "var(--vd-text-muted)" }}>Sending {busy}…</p>}
+          {error && <p style={{ marginTop: "0.75rem", fontSize: "0.85rem", color: "#f87171" }}>{error}</p>}
           {lastTx && (
             <a
               href={`https://explorer.solana.com/tx/${lastTx}?cluster=devnet`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 block text-sm underline"
+              style={{ display: "block", marginTop: "0.75rem", fontSize: "0.85rem", color: "var(--vd-brand-light)", textDecoration: "underline" }}
             >
               View last transaction ↗
             </a>
@@ -299,32 +301,32 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-4">
-        <div className="rounded-xl border border-border bg-card p-5">
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            Market
-          </p>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-            <dt className="text-muted-foreground">Kind</dt>
+      <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+        <div className="vd-docs-card">
+          <p className="vd-section-label">Market</p>
+          <dl className="vd-dl">
+            <dt>Kind</dt>
             <dd>{market.kind}{market.escalated ? " (escalated)" : ""}</dd>
-            <dt className="text-muted-foreground">Status</dt>
+            <dt>Status</dt>
             <dd>{market.status}</dd>
-            <dt className="text-muted-foreground">End</dt>
+            <dt>End</dt>
             <dd>{fmtTs(market.endTs)}</dd>
             {market.kind === "price" && (
               <>
-                <dt className="text-muted-foreground">Comparator</dt>
+                <dt>Comparator</dt>
                 <dd>{market.comparator} {market.threshold.toString()} (×10^{market.thresholdExpo})</dd>
               </>
             )}
-            <dt className="text-muted-foreground">Rules hash</dt>
-            <dd className="break-all font-mono text-xs">{market.rulesHash.toString("hex")}</dd>
+            <dt>Rules hash</dt>
+            <dd style={{ wordBreak: "break-all", fontFamily: "Fira Code, monospace", fontSize: "0.72rem" }}>
+              {market.rulesHash.toString("hex")}
+            </dd>
           </dl>
           <a
             href={explorerLink(market.pmMarket)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 block text-xs text-muted-foreground underline"
+            style={{ display: "block", marginTop: "0.75rem", fontSize: "0.78rem", color: "var(--vd-text-muted)", textDecoration: "underline" }}
           >
             Explorer ↗
           </a>

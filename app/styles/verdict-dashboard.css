@@ -1,0 +1,256 @@
+/* Dashboard shell styles for /markets, /studio, /jury, /markets/[id],
+   /receipt/[id] - same vd-/--vd- namespace as verdict-marketing.css and
+   verdict-docs.css so it shares tokens without colliding with the rest of
+   the app's Tailwind theme. */
+
+.vd-dash-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--vd-bg-dark);
+  color: var(--vd-text-main);
+}
+
+.vd-dash-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--vd-border-color);
+  padding: 1.75rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.vd-dash-logo {
+  font-family: "Fira Code", monospace;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: white;
+  letter-spacing: -0.02em;
+}
+
+.vd-dash-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.vd-dash-nav-link {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--vd-radius-sm);
+  color: var(--vd-text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: var(--vd-transition-fast);
+}
+
+.vd-dash-nav-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+}
+
+.vd-dash-nav-link.vd-active {
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--vd-brand-light);
+}
+
+.vd-dash-sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-top: 1px solid var(--vd-border-color);
+  padding-top: 1rem;
+}
+
+.vd-dash-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vd-dash-topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid var(--vd-border-color);
+}
+
+.vd-dash-content {
+  padding: 2.5rem 2rem 4rem;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.vd-dash-header {
+  margin-bottom: 2.5rem;
+}
+
+.vd-dash-title {
+  font-size: 2.25rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.vd-dash-subtitle {
+  font-size: 1.05rem;
+  color: var(--vd-text-muted);
+  line-height: 1.6;
+  max-width: 42rem;
+}
+
+@media (max-width: 900px) {
+  .vd-dash-shell {
+    flex-direction: column;
+  }
+
+  .vd-dash-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    padding: 1rem;
+    gap: 1rem;
+    overflow-x: auto;
+  }
+
+  .vd-dash-nav {
+    flex-direction: row;
+  }
+
+  .vd-dash-sidebar-footer {
+    margin-top: 0;
+    flex-direction: row;
+    border-top: none;
+    border-left: 1px solid var(--vd-border-color);
+    padding-top: 0;
+    padding-left: 1rem;
+  }
+
+  .vd-dash-content {
+    padding: 1.5rem 1.25rem 3rem;
+  }
+}
+
+/* Section label used above every panel */
+.vd-section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vd-text-muted);
+  margin-bottom: 0.5rem;
+}
+
+/* Definition list (key/value) used in Market/Receipt/Juror panels */
+.vd-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1.25rem;
+  font-size: 0.875rem;
+}
+
+.vd-dl dt {
+  color: var(--vd-text-muted);
+}
+
+.vd-dl dd {
+  color: white;
+}
+
+/* Status / stage pills */
+.vd-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--vd-radius-full);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.vd-pill-neutral {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--vd-text-muted);
+}
+
+.vd-pill-success {
+  background: rgba(74, 222, 128, 0.12);
+  color: #4ade80;
+}
+
+.vd-pill-warning {
+  background: rgba(234, 179, 8, 0.12);
+  color: #eab308;
+}
+
+/* Resolution timeline stage chips */
+.vd-stage-chip {
+  border-radius: var(--vd-radius-full);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.vd-stage-chip.vd-stage-done {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--vd-text-muted);
+}
+
+.vd-stage-chip.vd-stage-current {
+  background: var(--vd-brand-primary);
+  color: white;
+}
+
+.vd-stage-chip.vd-stage-upcoming {
+  border: 1px dashed var(--vd-border-color);
+  color: var(--vd-text-muted);
+  opacity: 0.6;
+}
+
+/* Segmented control (price / optimistic, yes / no) */
+.vd-segment {
+  border-radius: var(--vd-radius-full);
+  padding: 0.4rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid var(--vd-border-color);
+  color: var(--vd-text-muted);
+  transition: var(--vd-transition-fast);
+}
+
+.vd-segment.vd-segment-active {
+  border-color: white;
+  background: white;
+  color: black;
+}
+
+/* Reskin shadcn form inputs (Input/Textarea/SelectTrigger) to sit inside
+   the dark panel look without touching their underlying behavior. */
+.vd-input {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: var(--vd-border-color) !important;
+  color: white !important;
+}
+
+.vd-input::placeholder {
+  color: rgba(163, 163, 163, 0.6) !important;
+}
+
+/* Code / hash display blocks */
+.vd-codeblock {
+  border-radius: var(--vd-radius-lg);
+  border: 1px solid var(--vd-border-color);
+  background: #0f0f0f;
+  padding: 1rem;
+  font-family: "Fira Code", monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #e5e5e5;
+  overflow: auto;
+}

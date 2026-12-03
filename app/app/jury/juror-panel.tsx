@@ -9,9 +9,7 @@ import {
   type Config,
   type Juror,
 } from "@verdict-protocol/sdk";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { WalletButton } from "@/components/wallet-button";
 import { fetchConfig, readOnlyVerdictClient } from "@/lib/verdict-client";
 import { useVerdict } from "@/lib/use-verdict";
@@ -53,6 +51,17 @@ function downloadBackup(authority: string, marketId: string, vote: SavedVote) {
   a.download = `verdict-vote-${marketId}.json`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      style={{ display: "block", fontSize: "0.78rem", color: "var(--vd-text-muted)", marginBottom: "0.3rem" }}
+    >
+      {children}
+    </label>
+  );
 }
 
 export function JurorPanel() {
@@ -138,42 +147,48 @@ export function JurorPanel() {
 
   if (!connected) {
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-dashed border-border p-6">
-        <p className="text-sm text-muted-foreground">Connect a wallet to register as a juror.</p>
+      <div
+        className="vd-docs-card"
+        style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}
+      >
+        <p style={{ color: "var(--vd-text-muted)", fontSize: "0.9rem" }}>
+          Connect a wallet to register as a juror.
+        </p>
         <WalletButton />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="rounded-xl border border-border bg-card p-5">
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-          Juror status
-        </p>
+    <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+      <div className="vd-docs-card">
+        <p className="vd-section-label">Juror status</p>
         {juror ? (
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-muted-foreground">Stake</dt>
+          <dl className="vd-dl">
+            <dt>Stake</dt>
             <dd>{juror.stake.toString()} (raw units)</dd>
-            <dt className="text-muted-foreground">Approved</dt>
+            <dt>Approved</dt>
             <dd>{juror.approved ? "Yes" : "No - waiting on admin"}</dd>
-            <dt className="text-muted-foreground">Active disputes</dt>
+            <dt>Active disputes</dt>
             <dd>{juror.activeDisputes}</dd>
-            <dt className="text-muted-foreground">Votes cast (rewarded)</dt>
+            <dt>Votes cast (rewarded)</dt>
             <dd>{juror.votesCast}</dd>
           </dl>
         ) : (
-          <div className="mt-3 flex items-end gap-3">
+          <div style={{ display: "flex", alignItems: "flex-end", gap: "0.75rem", flexWrap: "wrap" }}>
             <div>
               <Label htmlFor="stake">Stake (raw bond-mint units)</Label>
               <Input
                 id="stake"
+                className="vd-input"
                 value={stakeInput}
                 onChange={(e) => setStakeInput(e.target.value)}
                 inputMode="numeric"
               />
             </div>
-            <Button
+            <button
+              type="button"
+              className="vd-btn vd-btn-primary"
               disabled={busy !== null || !config}
               onClick={() =>
                 verdict &&
@@ -184,73 +199,78 @@ export function JurorPanel() {
               }
             >
               Register as juror
-            </Button>
+            </button>
           </div>
         )}
       </div>
 
-      <div className="rounded-xl border border-border bg-card p-5">
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-          Commit a vote
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">
+      <div className="vd-docs-card">
+        <p className="vd-section-label">Commit a vote</p>
+        <p style={{ fontSize: "0.8rem", color: "var(--vd-text-muted)", marginBottom: "0.75rem" }}>
           A random salt is generated locally, saved to this browser, and
-          downloaded as a backup file - you need it to reveal later.
+          downloaded as a backup file — you need it to reveal later.
         </p>
-        <div className="mt-3 flex flex-wrap items-end gap-3">
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: "0.75rem" }}>
           <div>
             <Label htmlFor="commit-market">Market id</Label>
             <Input
               id="commit-market"
+              className="vd-input"
               value={commitMarketId}
               onChange={(e) => setCommitMarketId(e.target.value)}
               inputMode="numeric"
             />
           </div>
-          <div className="flex gap-2">
+          <div style={{ display: "flex", gap: "0.5rem" }}>
             {(["yes", "no"] as const).map((c) => (
               <button
                 key={c}
                 type="button"
                 onClick={() => setCommitChoice(c)}
-                className={`rounded-full border px-3 py-1.5 text-sm font-medium ${
-                  commitChoice === c
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-border text-muted-foreground"
-                }`}
+                className={`vd-segment ${commitChoice === c ? "vd-segment-active" : ""}`}
               >
                 {c.toUpperCase()}
               </button>
             ))}
           </div>
-          <Button disabled={busy !== null || !commitMarketId} onClick={commit}>
+          <button
+            type="button"
+            className="vd-btn vd-btn-primary"
+            disabled={busy !== null || !commitMarketId}
+            onClick={commit}
+          >
             Commit
-          </Button>
+          </button>
         </div>
       </div>
 
-      <div className="rounded-xl border border-border bg-card p-5">
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-          Reveal a vote
-        </p>
-        <div className="mt-3 flex flex-wrap items-end gap-3">
+      <div className="vd-docs-card">
+        <p className="vd-section-label">Reveal a vote</p>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: "0.75rem" }}>
           <div>
             <Label htmlFor="reveal-market">Market id</Label>
             <Input
               id="reveal-market"
+              className="vd-input"
               value={revealMarketId}
               onChange={(e) => setRevealMarketId(e.target.value)}
               inputMode="numeric"
             />
           </div>
-          <Button disabled={busy !== null || !revealMarketId} onClick={reveal}>
+          <button
+            type="button"
+            className="vd-btn vd-btn-primary"
+            disabled={busy !== null || !revealMarketId}
+            onClick={reveal}
+          >
             Reveal
-          </Button>
+          </button>
         </div>
-        <div className="mt-3">
+        <div style={{ marginTop: "0.75rem" }}>
           <Label htmlFor="restore">Lost your local save? Paste the backup JSON</Label>
           <Input
             id="restore"
+            className="vd-input"
             value={restoreJson}
             onChange={(e) => setRestoreJson(e.target.value)}
             placeholder='{"choice":"yes","saltHex":"..."}'
@@ -258,8 +278,8 @@ export function JurorPanel() {
         </div>
       </div>
 
-      {busy && <p className="text-sm text-muted-foreground">Sending {busy}…</p>}
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {busy && <p style={{ fontSize: "0.85rem", color: "var(--vd-text-muted)" }}>Sending {busy}…</p>}
+      {error && <p style={{ fontSize: "0.85rem", color: "#f87171" }}>{error}</p>}
     </div>
   );
 }
