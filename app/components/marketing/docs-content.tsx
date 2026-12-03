@@ -277,6 +277,15 @@ export function DocsContent() {
                 </div>
               </div>
             </div>
+
+            <Note icon={<ShieldCheck size={16} />} title="No sign-in, no API key, no account">
+              Unlike RPC infra (Helius, Alchemy) that gates usage behind an
+              API key, Verdict has no centralized service to authenticate
+              against — just a program deployed on-chain that anyone can call
+              directly. Connecting your wallet is the only authentication
+              Verdict has: the signature on each transaction is both your
+              identity and your authorization, in one step.
+            </Note>
           </section>
 
           {/* INSTALLATION */}

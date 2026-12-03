@@ -47,7 +47,11 @@ whatever you're using) exactly the same way.
    action (creating a market, voting, etc.). Get free devnet SOL from a
    faucet or `solana airdrop`.
 3. **Nothing else.** You are not deploying a program. You're calling one that
-   already exists on devnet.
+   already exists on devnet. There's no sign-in and no API key, either -
+   unlike RPC infra (Helius, Alchemy) that gates usage behind an account,
+   Verdict has no centralized service to authenticate against. Connecting
+   your wallet is the only authentication it has: the signature on each
+   transaction is both your identity and your authorization, in one step.
 
 ## Step 1: connect
 
