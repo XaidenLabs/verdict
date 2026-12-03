@@ -6,9 +6,10 @@ import { Menu, X, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 const navLinks = [
-  { name: "Features", href: "/#features" },
+  { name: "Markets", href: "/markets" },
+  { name: "Studio", href: "/studio" },
+  { name: "Jury", href: "/jury" },
   { name: "Docs", href: "/docs" },
-  { name: "Changelog", href: "/changelog" },
   { name: "GitHub", href: "https://github.com/XaidenLabs/verdict" },
 ];
 
@@ -47,7 +48,7 @@ export function MarketingNavbar() {
           className="vd-desktop-only"
           style={{ display: "flex", gap: "1rem", alignItems: "center" }}
         >
-          <Link href="/docs" className="vd-btn vd-btn-primary">
+          <Link href="/studio" className="vd-btn vd-btn-primary">
             Get Started
           </Link>
         </div>
@@ -89,7 +90,7 @@ export function MarketingNavbar() {
               </a>
             ))}
             <Link
-              href="/docs"
+              href="/studio"
               className="vd-btn vd-btn-primary"
               style={{ width: "100%", justifyContent: "center" }}
               onClick={() => setMobileMenuOpen(false)}

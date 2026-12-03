@@ -9,8 +9,9 @@ export function MarketingFooter() {
   useEffect(() => setYear(new Date().getFullYear()), []);
 
   const navItems = [
-    { label: "Home", href: "/" },
-    { label: "Features", href: "/#features" },
+    { label: "Markets", href: "/markets" },
+    { label: "Studio", href: "/studio" },
+    { label: "Jury", href: "/jury" },
     { label: "Docs", href: "/docs" },
     { label: "Changelog", href: "/changelog" },
     { label: "GitHub", href: "https://github.com/XaidenLabs/verdict" },
