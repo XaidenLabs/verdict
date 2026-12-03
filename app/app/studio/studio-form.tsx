@@ -4,8 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { BTC_USD_FEED_ID, MOCK_USDC_MINT_DEVNET, SOL_USD_FEED_ID } from "@verdict-protocol/sdk";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -31,17 +34,6 @@ function defaultEndTs(): string {
   const d = new Date(Date.now() + 24 * 3600 * 1000);
   d.setSeconds(0, 0);
   return d.toISOString().slice(0, 16);
-}
-
-function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
-  return (
-    <label
-      htmlFor={htmlFor}
-      style={{ display: "block", fontSize: "0.78rem", color: "var(--vd-text-muted)", marginBottom: "0.3rem" }}
-    >
-      {children}
-    </label>
-  );
 }
 
 export function StudioForm() {
@@ -166,188 +158,188 @@ export function StudioForm() {
     nameValid && (kind === "optimistic" || feedSupported) && connected && !creating;
 
   return (
-    <div style={{ display: "grid", gap: "2rem", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-        <div style={{ display: "flex", gap: "0.5rem" }}>
-          {(["price", "optimistic"] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setKind(k)}
-              className={`vd-segment ${kind === k ? "vd-segment-active" : ""}`}
-            >
-              {k === "price" ? "Price question" : "Optimistic / anything else"}
-            </button>
-          ))}
-        </div>
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle>Rules</CardTitle>
+          <CardDescription>What this market is, and exactly how it resolves.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-6">
+          <div className="flex gap-2">
+            {(["price", "optimistic"] as const).map((k) => (
+              <Button
+                key={k}
+                type="button"
+                variant={kind === k ? "default" : "outline"}
+                size="sm"
+                className="rounded-full"
+                onClick={() => setKind(k)}
+              >
+                {k === "price" ? "Price question" : "Optimistic / anything else"}
+              </Button>
+            ))}
+          </div>
 
-        <div>
-          <Label htmlFor="question">Question</Label>
-          <Textarea
-            id="question"
-            className="vd-input"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            rows={2}
-          />
-        </div>
+          <div className="grid gap-2">
+            <Label htmlFor="question">Question</Label>
+            <Textarea
+              id="question"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              rows={2}
+            />
+          </div>
 
-        <div>
-          <Label htmlFor="end_ts">Expires</Label>
-          <Input
-            id="end_ts"
-            className="vd-input"
-            type="datetime-local"
-            value={endTsLocal}
-            onChange={(e) => setEndTsLocal(e.target.value)}
-          />
-        </div>
+          <div className="grid gap-2">
+            <Label htmlFor="end_ts">Expires</Label>
+            <Input
+              id="end_ts"
+              type="datetime-local"
+              value={endTsLocal}
+              onChange={(e) => setEndTsLocal(e.target.value)}
+            />
+          </div>
 
-        {kind === "price" ? (
-          <>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-              <div>
-                <Label htmlFor="feed">Pyth feed</Label>
-                <Select value={feedId} onValueChange={setFeedId}>
-                  <SelectTrigger id="feed" className="vd-input w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="SOL/USD">SOL/USD</SelectItem>
-                    <SelectItem value="BTC/USD">BTC/USD</SelectItem>
-                  </SelectContent>
-                </Select>
+          {kind === "price" ? (
+            <>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="feed">Pyth feed</Label>
+                  <Select value={feedId} onValueChange={setFeedId}>
+                    <SelectTrigger id="feed" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="SOL/USD">SOL/USD</SelectItem>
+                      <SelectItem value="BTC/USD">BTC/USD</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="comparator">Comparator</Label>
+                  <Select value={comparator} onValueChange={(v) => setComparator(v as typeof comparator)}>
+                    <SelectTrigger id="comparator" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="gt">Greater than</SelectItem>
+                      <SelectItem value="gte">Greater than or equal</SelectItem>
+                      <SelectItem value="lt">Less than</SelectItem>
+                      <SelectItem value="lte">Less than or equal</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-              <div>
-                <Label htmlFor="comparator">Comparator</Label>
-                <Select value={comparator} onValueChange={(v) => setComparator(v as typeof comparator)}>
-                  <SelectTrigger id="comparator" className="vd-input w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="gt">Greater than</SelectItem>
-                    <SelectItem value="gte">Greater than or equal</SelectItem>
-                    <SelectItem value="lt">Less than</SelectItem>
-                    <SelectItem value="lte">Less than or equal</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
 
-            <div>
-              <Label htmlFor="threshold">Threshold ($)</Label>
-              <Input
-                id="threshold"
-                className="vd-input"
-                value={threshold}
-                onChange={(e) => setThreshold(e.target.value)}
-                inputMode="decimal"
-              />
-            </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-              <div>
-                <Label htmlFor="max_delay">Max delay (secs)</Label>
+              <div className="grid gap-2">
+                <Label htmlFor="threshold">Threshold ($)</Label>
                 <Input
-                  id="max_delay"
-                  className="vd-input"
-                  type="number"
-                  value={maxDelaySecs}
-                  onChange={(e) => setMaxDelaySecs(Number(e.target.value))}
-                  min={10}
-                  max={3600}
+                  id="threshold"
+                  value={threshold}
+                  onChange={(e) => setThreshold(e.target.value)}
+                  inputMode="decimal"
                 />
               </div>
-              <div>
-                <Label htmlFor="max_conf">Max conf (bps)</Label>
-                <Input
-                  id="max_conf"
-                  className="vd-input"
-                  type="number"
-                  value={maxConfBps}
-                  onChange={(e) => setMaxConfBps(Number(e.target.value))}
-                  min={1}
-                  max={1000}
-                />
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="max_delay">Max delay (secs)</Label>
+                  <Input
+                    id="max_delay"
+                    type="number"
+                    value={maxDelaySecs}
+                    onChange={(e) => setMaxDelaySecs(Number(e.target.value))}
+                    min={10}
+                    max={3600}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="max_conf">Max conf (bps)</Label>
+                  <Input
+                    id="max_conf"
+                    type="number"
+                    value={maxConfBps}
+                    onChange={(e) => setMaxConfBps(Number(e.target.value))}
+                    min={1}
+                    max={1000}
+                  />
+                </div>
               </div>
-            </div>
-          </>
-        ) : (
-          <>
-            <div>
-              <Label htmlFor="source">Resolution source</Label>
-              <Textarea
-                id="source"
-                className="vd-input"
-                value={resolutionSource}
-                onChange={(e) => setResolutionSource(e.target.value)}
-                rows={2}
-              />
-            </div>
-            <div>
-              <Label htmlFor="edge_cases">Edge cases</Label>
-              <Textarea
-                id="edge_cases"
-                className="vd-input"
-                value={edgeCases}
-                onChange={(e) => setEdgeCases(e.target.value)}
-                rows={3}
-              />
-            </div>
-          </>
-        )}
-
-        <div>
-          <Label htmlFor="fallback">Fallback</Label>
-          <Textarea
-            id="fallback"
-            className="vd-input"
-            value={fallback}
-            onChange={(e) => setFallback(e.target.value)}
-            rows={2}
-          />
-        </div>
-
-        {!nameValid && (
-          <p style={{ fontSize: "0.78rem", color: "#f87171" }}>
-            Question must be 1–64 bytes when UTF-8 encoded ({nameBytes}/64).
-          </p>
-        )}
-
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-          {connected ? (
-            <button
-              type="button"
-              className="vd-btn vd-btn-primary"
-              disabled={!canCreate}
-              onClick={createMarket}
-            >
-              {creating ? "Creating…" : "Create market"}
-            </button>
+            </>
           ) : (
             <>
-              <p style={{ fontSize: "0.85rem", color: "var(--vd-text-muted)" }}>Connect a wallet to create.</p>
-              <WalletButton />
+              <div className="grid gap-2">
+                <Label htmlFor="source">Resolution source</Label>
+                <Textarea
+                  id="source"
+                  value={resolutionSource}
+                  onChange={(e) => setResolutionSource(e.target.value)}
+                  rows={2}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="edge_cases">Edge cases</Label>
+                <Textarea
+                  id="edge_cases"
+                  value={edgeCases}
+                  onChange={(e) => setEdgeCases(e.target.value)}
+                  rows={3}
+                />
+              </div>
             </>
           )}
-        </div>
-        {createError && <p style={{ fontSize: "0.78rem", color: "#f87171" }}>{createError}</p>}
-      </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-        <div>
-          <p className="vd-section-label">Canonical rules (what gets hashed)</p>
-          <pre className="vd-codeblock" style={{ maxHeight: "20rem" }}>
+          <div className="grid gap-2">
+            <Label htmlFor="fallback">Fallback</Label>
+            <Textarea
+              id="fallback"
+              value={fallback}
+              onChange={(e) => setFallback(e.target.value)}
+              rows={2}
+            />
+          </div>
+
+          {!nameValid && (
+            <p className="text-xs text-destructive">
+              Question must be 1–64 bytes when UTF-8 encoded ({nameBytes}/64).
+            </p>
+          )}
+
+          <div className="flex items-center gap-3">
+            {connected ? (
+              <Button disabled={!canCreate} onClick={createMarket} className="w-fit">
+                {creating ? "Creating…" : "Create market"}
+              </Button>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">Connect a wallet to create.</p>
+                <WalletButton />
+              </>
+            )}
+          </div>
+          {createError && <p className="text-xs text-destructive">{createError}</p>}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Canonical rules</CardTitle>
+          <CardDescription>What gets hashed — updates as you type</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <pre className="max-h-80 overflow-auto rounded-lg border bg-muted/40 p-4 text-xs leading-5">
             {JSON.stringify(JSON.parse(json), null, 2)}
           </pre>
-        </div>
-        <div>
-          <p className="vd-section-label">rules_hash (sha256, committed on-chain)</p>
-          <p className="vd-codeblock" style={{ wordBreak: "break-all" }}>
-            {hash ?? "computing…"}
-          </p>
-        </div>
-      </div>
+          <div>
+            <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+              rules_hash (sha256, committed on-chain)
+            </p>
+            <p className="mt-2 break-all rounded-lg border bg-muted/40 p-3 font-mono text-xs">
+              {hash ?? "computing…"}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

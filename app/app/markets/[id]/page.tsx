@@ -1,4 +1,4 @@
-import { DashboardShell } from "@/components/dashboard/shell";
+import { AppShell } from "@/components/dashboard/app-shell";
 import { MarketDetail } from "./market-detail";
 
 // This page renders live on-chain state (wallet connection, real-time market
@@ -19,15 +19,15 @@ export default async function MarketPage({
   }
 
   return (
-    <DashboardShell
+    <AppShell
       title={`Market #${id}`}
-      subtitle="Trade on pm-AMM, watch the resolution timeline, and act on whichever step is next — all read directly from the account, live."
+      description="Trade on pm-AMM, watch the resolution timeline, and act on whichever step is next — all read directly from the account, live."
     >
       {marketId >= 0n ? (
         <MarketDetail marketId={marketId} />
       ) : (
-        <p style={{ color: "#f87171", fontSize: "0.9rem" }}>Invalid market id.</p>
+        <p className="text-sm text-destructive">Invalid market id.</p>
       )}
-    </DashboardShell>
+    </AppShell>
   );
 }

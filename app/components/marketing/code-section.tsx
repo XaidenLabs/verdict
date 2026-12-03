@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 export function MarketingCodeSection() {
   return (
     <section
+      id="how-it-works"
       className="vd-features"
       style={{
         background: "#050505",

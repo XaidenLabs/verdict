@@ -9,7 +9,10 @@ import {
   type Config,
   type Juror,
 } from "@verdict-protocol/sdk";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { WalletButton } from "@/components/wallet-button";
 import { fetchConfig, readOnlyVerdictClient } from "@/lib/verdict-client";
 import { useVerdict } from "@/lib/use-verdict";
@@ -51,17 +54,6 @@ function downloadBackup(authority: string, marketId: string, vote: SavedVote) {
   a.download = `verdict-vote-${marketId}.json`;
   a.click();
   URL.revokeObjectURL(url);
-}
-
-function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
-  return (
-    <label
-      htmlFor={htmlFor}
-      style={{ display: "block", fontSize: "0.78rem", color: "var(--vd-text-muted)", marginBottom: "0.3rem" }}
-    >
-      {children}
-    </label>
-  );
 }
 
 export function JurorPanel() {
@@ -147,139 +139,132 @@ export function JurorPanel() {
 
   if (!connected) {
     return (
-      <div
-        className="vd-docs-card"
-        style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}
-      >
-        <p style={{ color: "var(--vd-text-muted)", fontSize: "0.9rem" }}>
-          Connect a wallet to register as a juror.
-        </p>
-        <WalletButton />
-      </div>
+      <Card>
+        <CardContent className="flex items-center gap-3 pt-6">
+          <p className="text-sm text-muted-foreground">Connect a wallet to register as a juror.</p>
+          <WalletButton />
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-      <div className="vd-docs-card">
-        <p className="vd-section-label">Juror status</p>
-        {juror ? (
-          <dl className="vd-dl">
-            <dt>Stake</dt>
-            <dd>{juror.stake.toString()} (raw units)</dd>
-            <dt>Approved</dt>
-            <dd>{juror.approved ? "Yes" : "No - waiting on admin"}</dd>
-            <dt>Active disputes</dt>
-            <dd>{juror.activeDisputes}</dd>
-            <dt>Votes cast (rewarded)</dt>
-            <dd>{juror.votesCast}</dd>
-          </dl>
-        ) : (
-          <div style={{ display: "flex", alignItems: "flex-end", gap: "0.75rem", flexWrap: "wrap" }}>
-            <div>
-              <Label htmlFor="stake">Stake (raw bond-mint units)</Label>
-              <Input
-                id="stake"
-                className="vd-input"
-                value={stakeInput}
-                onChange={(e) => setStakeInput(e.target.value)}
-                inputMode="numeric"
-              />
+    <div className="flex flex-col gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Juror status</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {juror ? (
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+              <dt className="text-muted-foreground">Stake</dt>
+              <dd>{juror.stake.toString()} (raw units)</dd>
+              <dt className="text-muted-foreground">Approved</dt>
+              <dd>{juror.approved ? "Yes" : "No - waiting on admin"}</dd>
+              <dt className="text-muted-foreground">Active disputes</dt>
+              <dd>{juror.activeDisputes}</dd>
+              <dt className="text-muted-foreground">Votes cast (rewarded)</dt>
+              <dd>{juror.votesCast}</dd>
+            </dl>
+          ) : (
+            <div className="flex items-end gap-3">
+              <div>
+                <Label htmlFor="stake">Stake (raw bond-mint units)</Label>
+                <Input
+                  id="stake"
+                  value={stakeInput}
+                  onChange={(e) => setStakeInput(e.target.value)}
+                  inputMode="numeric"
+                />
+              </div>
+              <Button
+                disabled={busy !== null || !config}
+                onClick={() =>
+                  verdict &&
+                  config &&
+                  run("register_juror", () =>
+                    verdict.registerJuror(verdict.wallet.publicKey, BigInt(stakeInput), config.bondMint),
+                  )
+                }
+              >
+                Register as juror
+              </Button>
             </div>
-            <button
-              type="button"
-              className="vd-btn vd-btn-primary"
-              disabled={busy !== null || !config}
-              onClick={() =>
-                verdict &&
-                config &&
-                run("register_juror", () =>
-                  verdict.registerJuror(verdict.wallet.publicKey, BigInt(stakeInput), config.bondMint),
-                )
-              }
-            >
-              Register as juror
-            </button>
-          </div>
-        )}
-      </div>
+          )}
+        </CardContent>
+      </Card>
 
-      <div className="vd-docs-card">
-        <p className="vd-section-label">Commit a vote</p>
-        <p style={{ fontSize: "0.8rem", color: "var(--vd-text-muted)", marginBottom: "0.75rem" }}>
-          A random salt is generated locally, saved to this browser, and
-          downloaded as a backup file — you need it to reveal later.
-        </p>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: "0.75rem" }}>
+      <Card>
+        <CardHeader>
+          <CardTitle>Commit a vote</CardTitle>
+          <CardDescription>
+            A random salt is generated locally, saved to this browser, and downloaded as a backup file —
+            you need it to reveal later.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-end gap-3">
           <div>
             <Label htmlFor="commit-market">Market id</Label>
             <Input
               id="commit-market"
-              className="vd-input"
               value={commitMarketId}
               onChange={(e) => setCommitMarketId(e.target.value)}
               inputMode="numeric"
             />
           </div>
-          <div style={{ display: "flex", gap: "0.5rem" }}>
+          <div className="flex gap-2">
             {(["yes", "no"] as const).map((c) => (
-              <button
+              <Button
                 key={c}
                 type="button"
+                variant={commitChoice === c ? "default" : "outline"}
+                size="sm"
+                className="rounded-full"
                 onClick={() => setCommitChoice(c)}
-                className={`vd-segment ${commitChoice === c ? "vd-segment-active" : ""}`}
               >
                 {c.toUpperCase()}
-              </button>
+              </Button>
             ))}
           </div>
-          <button
-            type="button"
-            className="vd-btn vd-btn-primary"
-            disabled={busy !== null || !commitMarketId}
-            onClick={commit}
-          >
+          <Button disabled={busy !== null || !commitMarketId} onClick={commit}>
             Commit
-          </button>
-        </div>
-      </div>
+          </Button>
+        </CardContent>
+      </Card>
 
-      <div className="vd-docs-card">
-        <p className="vd-section-label">Reveal a vote</p>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: "0.75rem" }}>
+      <Card>
+        <CardHeader>
+          <CardTitle>Reveal a vote</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <div>
+              <Label htmlFor="reveal-market">Market id</Label>
+              <Input
+                id="reveal-market"
+                value={revealMarketId}
+                onChange={(e) => setRevealMarketId(e.target.value)}
+                inputMode="numeric"
+              />
+            </div>
+            <Button disabled={busy !== null || !revealMarketId} onClick={reveal}>
+              Reveal
+            </Button>
+          </div>
           <div>
-            <Label htmlFor="reveal-market">Market id</Label>
+            <Label htmlFor="restore">Lost your local save? Paste the backup JSON</Label>
             <Input
-              id="reveal-market"
-              className="vd-input"
-              value={revealMarketId}
-              onChange={(e) => setRevealMarketId(e.target.value)}
-              inputMode="numeric"
+              id="restore"
+              value={restoreJson}
+              onChange={(e) => setRestoreJson(e.target.value)}
+              placeholder='{"choice":"yes","saltHex":"..."}'
             />
           </div>
-          <button
-            type="button"
-            className="vd-btn vd-btn-primary"
-            disabled={busy !== null || !revealMarketId}
-            onClick={reveal}
-          >
-            Reveal
-          </button>
-        </div>
-        <div style={{ marginTop: "0.75rem" }}>
-          <Label htmlFor="restore">Lost your local save? Paste the backup JSON</Label>
-          <Input
-            id="restore"
-            className="vd-input"
-            value={restoreJson}
-            onChange={(e) => setRestoreJson(e.target.value)}
-            placeholder='{"choice":"yes","saltHex":"..."}'
-          />
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
-      {busy && <p style={{ fontSize: "0.85rem", color: "var(--vd-text-muted)" }}>Sending {busy}…</p>}
-      {error && <p style={{ fontSize: "0.85rem", color: "#f87171" }}>{error}</p>}
+      {busy && <p className="text-sm text-muted-foreground">Sending {busy}…</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );
 }

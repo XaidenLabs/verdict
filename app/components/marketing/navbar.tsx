@@ -5,10 +5,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+// Mirrors the landing page's own sections, top to bottom.
 const navLinks = [
-  { name: "Markets", href: "/markets" },
-  { name: "Studio", href: "/studio" },
-  { name: "Jury", href: "/jury" },
+  { name: "Features", href: "/#features" },
+  { name: "Live on Devnet", href: "/#live-on-devnet" },
+  { name: "How it Works", href: "/#how-it-works" },
   { name: "Docs", href: "/docs" },
   { name: "GitHub", href: "https://github.com/XaidenLabs/verdict" },
 ];
@@ -48,7 +49,7 @@ export function MarketingNavbar() {
           className="vd-desktop-only"
           style={{ display: "flex", gap: "1rem", alignItems: "center" }}
         >
-          <Link href="/studio" className="vd-btn vd-btn-primary">
+          <Link href="/markets" className="vd-btn vd-btn-primary">
             Get Started
           </Link>
         </div>
@@ -90,7 +91,7 @@ export function MarketingNavbar() {
               </a>
             ))}
             <Link
-              href="/studio"
+              href="/markets"
               className="vd-btn vd-btn-primary"
               style={{ width: "100%", justifyContent: "center" }}
               onClick={() => setMobileMenuOpen(false)}

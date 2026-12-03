@@ -5,7 +5,10 @@ import Link from "next/link";
 import { PublicKey } from "@solana/web3.js";
 import { useWallet } from "@solana/wallet-adapter-react";
 import type { Config, VerdictMarket } from "@verdict-protocol/sdk";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WalletButton } from "@/components/wallet-button";
 import { fetchConfig, readOnlyVerdictClient } from "@/lib/verdict-client";
 import { useVerdict } from "@/lib/use-verdict";
@@ -73,17 +76,21 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
     }
   }
 
-  if (loading) return <p style={{ color: "var(--vd-text-muted)", fontSize: "0.9rem" }}>Loading…</p>;
+  if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (error && !market) {
-    return <p className="vd-docs-warning">Couldn&apos;t reach devnet: {error}</p>;
+    return (
+      <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+        Couldn&apos;t reach devnet: {error}
+      </p>
+    );
   }
   if (!market) {
     return (
-      <div className="vd-docs-card">
-        <p style={{ color: "var(--vd-text-muted)", fontSize: "0.9rem" }}>
+      <Card>
+        <CardContent className="pt-6 text-sm text-muted-foreground">
           Market #{marketId.toString()} doesn&apos;t exist on devnet in this environment.
-        </p>
-      </div>
+        </CardContent>
+      </Card>
     );
   }
 
@@ -92,245 +99,240 @@ export function MarketDetail({ marketId }: { marketId: bigint }) {
   const phaseOpen = now < market.phaseDeadline;
 
   return (
-    <div style={{ display: "grid", gap: "2.5rem", gridTemplateColumns: "2fr 1fr" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", minWidth: 0 }}>
-        <div>
-          <p className="vd-section-label">Resolution timeline</p>
-          <ol style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", padding: 0, listStyle: "none" }}>
-            {STAGES.map((s, i) => (
-              <li
-                key={s}
-                className={`vd-stage-chip ${
-                  i < current ? "vd-stage-done" : i === current ? "vd-stage-current" : "vd-stage-upcoming"
-                }`}
-              >
-                {s}
-              </li>
-            ))}
-          </ol>
-        </div>
+    <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div className="flex flex-col gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Resolution timeline</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ol className="flex flex-wrap gap-2">
+              {STAGES.map((s, i) => (
+                <li key={s}>
+                  <Badge variant={i < current ? "secondary" : i === current ? "default" : "outline"}>
+                    {s}
+                  </Badge>
+                </li>
+              ))}
+            </ol>
+          </CardContent>
+        </Card>
 
-        <div className="vd-docs-card">
-          <p className="vd-section-label">Trade</p>
-          <p style={{ fontSize: "0.85rem", color: "var(--vd-text-muted)" }}>
-            Verdict only resolves this market — trading YES/NO happens on the
-            underlying pm-AMM market itself, via its own swap instruction.
-          </p>
-          <a
-            href={explorerLink(market.pmMarket)}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ display: "inline-block", marginTop: "0.75rem", fontSize: "0.85rem", color: "var(--vd-brand-light)", textDecoration: "underline" }}
-          >
-            View pm-AMM market on Explorer ↗
-          </a>
-        </div>
-
-        <div className="vd-docs-card">
-          <p className="vd-section-label">Actions</p>
-
-          {!connected ? (
-            <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
-              <p style={{ fontSize: "0.85rem", color: "var(--vd-text-muted)" }}>Connect a wallet to act on this market.</p>
-              <WalletButton />
-            </div>
-          ) : (
-            <div style={{ marginTop: "0.5rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-              {market.status === "created" && market.kind === "price" && !market.escalated && (
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: "0.5rem" }}>
-                  <div style={{ flex: 1, minWidth: "220px" }}>
-                    <label style={{ fontSize: "0.78rem", color: "var(--vd-text-muted)", display: "block", marginBottom: "0.3rem" }}>
-                      Pyth PriceUpdateV2 account (devnet)
-                    </label>
-                    <Input
-                      className="vd-input"
-                      value={priceUpdateInput}
-                      onChange={(e) => setPriceUpdateInput(e.target.value)}
-                      placeholder="base58 pubkey"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    className="vd-btn vd-btn-primary"
-                    disabled={busy !== null || !priceUpdateInput}
-                    onClick={() =>
-                      verdict &&
-                      run("submit evidence", () =>
-                        verdict.submitPriceEvidence(
-                          verdict.wallet.publicKey,
-                          marketId,
-                          new PublicKey(priceUpdateInput),
-                        ),
-                      )
-                    }
-                  >
-                    Submit price evidence
-                  </button>
-                </div>
-              )}
-
-              {market.status === "priceProposed" && (
-                <button
-                  type="button"
-                  className="vd-btn vd-btn-primary"
-                  disabled={busy !== null || phaseOpen}
-                  onClick={() => verdict && run("finalize price", () => verdict.finalizePrice(marketId))}
-                >
-                  {phaseOpen ? `Challenge window open until ${fmtTs(market.phaseDeadline)}` : "Finalize price"}
-                </button>
-              )}
-
-              {market.status === "created" && (market.kind === "optimistic" || market.escalated) && config && (
-                <div style={{ display: "flex", gap: "0.5rem" }}>
-                  <button
-                    type="button"
-                    className="vd-btn vd-btn-primary"
-                    disabled={busy !== null}
-                    onClick={() =>
-                      verdict &&
-                      run("propose YES", () =>
-                        verdict.proposeOutcome(verdict.wallet.publicKey, marketId, "yes", config.bondMint),
-                      )
-                    }
-                  >
-                    Propose YES
-                  </button>
-                  <button
-                    type="button"
-                    className="vd-btn vd-btn-secondary"
-                    disabled={busy !== null}
-                    onClick={() =>
-                      verdict &&
-                      run("propose NO", () =>
-                        verdict.proposeOutcome(verdict.wallet.publicKey, marketId, "no", config.bondMint),
-                      )
-                    }
-                  >
-                    Propose NO
-                  </button>
-                </div>
-              )}
-
-              {market.status === "created" &&
-                market.kind === "price" &&
-                !market.escalated &&
-                now > market.endTs + market.maxDelaySecs && (
-                  <button
-                    type="button"
-                    className="vd-btn vd-btn-primary"
-                    disabled={busy !== null}
-                    onClick={() => verdict && run("escalate", () => verdict.escalateStale(marketId))}
-                  >
-                    Escalate stale price market
-                  </button>
-                )}
-
-              {market.status === "proposed" && config && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-                  <button
-                    type="button"
-                    className="vd-btn vd-btn-primary"
-                    disabled={busy !== null || !phaseOpen}
-                    onClick={() =>
-                      verdict &&
-                      run("dispute", () => verdict.dispute(verdict.wallet.publicKey, marketId, config.bondMint))
-                    }
-                  >
-                    {phaseOpen ? "Dispute" : "Challenge window closed"}
-                  </button>
-                  <button
-                    type="button"
-                    className="vd-btn vd-btn-secondary"
-                    disabled={busy !== null || phaseOpen}
-                    onClick={() =>
-                      verdict &&
-                      run("finalize undisputed", () =>
-                        verdict.finalizeUndisputed(marketId, market.proposer, config.bondMint),
-                      )
-                    }
-                  >
-                    Finalize undisputed
-                  </button>
-                </div>
-              )}
-
-              {(market.status === "voting" || market.status === "revealing") && (
-                <p style={{ fontSize: "0.85rem", color: "var(--vd-text-muted)" }}>
-                  In jury voting — see the{" "}
-                  <Link href="/jury" style={{ color: "var(--vd-brand-light)", textDecoration: "underline" }}>
-                    Jury
-                  </Link>{" "}
-                  page.
-                </p>
-              )}
-
-              {market.status === "finalized" && (
-                <button
-                  type="button"
-                  className="vd-btn vd-btn-primary"
-                  disabled={busy !== null}
-                  onClick={() => verdict && run("execute settlement", () => verdict.settle(marketId))}
-                >
-                  Execute settlement
-                </button>
-              )}
-
-              {market.status === "settled" && (
-                <Link
-                  href={`/receipt/${marketId}`}
-                  style={{ fontSize: "0.85rem", color: "var(--vd-brand-light)", textDecoration: "underline" }}
-                >
-                  View receipt →
-                </Link>
-              )}
-            </div>
-          )}
-
-          {busy && <p style={{ marginTop: "0.75rem", fontSize: "0.85rem", color: "var(--vd-text-muted)" }}>Sending {busy}…</p>}
-          {error && <p style={{ marginTop: "0.75rem", fontSize: "0.85rem", color: "#f87171" }}>{error}</p>}
-          {lastTx && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Trade</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">
+              Verdict only resolves this market - trading YES/NO happens on the
+              underlying pm-AMM market itself, via its own swap instruction.
+            </p>
             <a
-              href={`https://explorer.solana.com/tx/${lastTx}?cluster=devnet`}
+              href={explorerLink(market.pmMarket)}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ display: "block", marginTop: "0.75rem", fontSize: "0.85rem", color: "var(--vd-brand-light)", textDecoration: "underline" }}
+              className="text-sm text-primary underline-offset-4 hover:underline"
             >
-              View last transaction ↗
+              View pm-AMM market on Explorer ↗
             </a>
-          )}
-        </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Actions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {!connected ? (
+              <div className="flex items-center gap-3">
+                <p className="text-sm text-muted-foreground">Connect a wallet to act on this market.</p>
+                <WalletButton />
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3">
+                {market.status === "created" && market.kind === "price" && !market.escalated && (
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                    <div className="flex-1">
+                      <label className="text-xs text-muted-foreground">
+                        Pyth PriceUpdateV2 account (devnet)
+                      </label>
+                      <Input
+                        value={priceUpdateInput}
+                        onChange={(e) => setPriceUpdateInput(e.target.value)}
+                        placeholder="base58 pubkey"
+                      />
+                    </div>
+                    <Button
+                      disabled={busy !== null || !priceUpdateInput}
+                      onClick={() =>
+                        verdict &&
+                        run("submit evidence", () =>
+                          verdict.submitPriceEvidence(
+                            verdict.wallet.publicKey,
+                            marketId,
+                            new PublicKey(priceUpdateInput),
+                          ),
+                        )
+                      }
+                    >
+                      Submit price evidence
+                    </Button>
+                  </div>
+                )}
+
+                {market.status === "priceProposed" && (
+                  <Button
+                    disabled={busy !== null || phaseOpen}
+                    onClick={() => verdict && run("finalize price", () => verdict.finalizePrice(marketId))}
+                  >
+                    {phaseOpen ? `Challenge window open until ${fmtTs(market.phaseDeadline)}` : "Finalize price"}
+                  </Button>
+                )}
+
+                {market.status === "created" && (market.kind === "optimistic" || market.escalated) && config && (
+                  <div className="flex gap-2">
+                    <Button
+                      disabled={busy !== null}
+                      onClick={() =>
+                        verdict &&
+                        run("propose YES", () =>
+                          verdict.proposeOutcome(verdict.wallet.publicKey, marketId, "yes", config.bondMint),
+                        )
+                      }
+                    >
+                      Propose YES
+                    </Button>
+                    <Button
+                      variant="outline"
+                      disabled={busy !== null}
+                      onClick={() =>
+                        verdict &&
+                        run("propose NO", () =>
+                          verdict.proposeOutcome(verdict.wallet.publicKey, marketId, "no", config.bondMint),
+                        )
+                      }
+                    >
+                      Propose NO
+                    </Button>
+                  </div>
+                )}
+
+                {market.status === "created" &&
+                  market.kind === "price" &&
+                  !market.escalated &&
+                  now > market.endTs + market.maxDelaySecs && (
+                    <Button
+                      disabled={busy !== null}
+                      onClick={() => verdict && run("escalate", () => verdict.escalateStale(marketId))}
+                    >
+                      Escalate stale price market
+                    </Button>
+                  )}
+
+                {market.status === "proposed" && config && (
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button
+                      disabled={busy !== null || !phaseOpen}
+                      onClick={() =>
+                        verdict &&
+                        run("dispute", () => verdict.dispute(verdict.wallet.publicKey, marketId, config.bondMint))
+                      }
+                    >
+                      {phaseOpen ? "Dispute" : "Challenge window closed"}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      disabled={busy !== null || phaseOpen}
+                      onClick={() =>
+                        verdict &&
+                        run("finalize undisputed", () =>
+                          verdict.finalizeUndisputed(marketId, market.proposer, config.bondMint),
+                        )
+                      }
+                    >
+                      Finalize undisputed
+                    </Button>
+                  </div>
+                )}
+
+                {(market.status === "voting" || market.status === "revealing") && (
+                  <p className="text-sm text-muted-foreground">
+                    In jury voting - see the{" "}
+                    <Link href="/jury" className="underline">
+                      Jury
+                    </Link>{" "}
+                    page.
+                  </p>
+                )}
+
+                {market.status === "finalized" && (
+                  <Button
+                    disabled={busy !== null}
+                    onClick={() =>
+                      verdict &&
+                      run("execute settlement", () => verdict.settle(marketId))
+                    }
+                  >
+                    Execute settlement
+                  </Button>
+                )}
+
+                {market.status === "settled" && (
+                  <Link href={`/receipt/${marketId}`} className="text-sm underline">
+                    View receipt →
+                  </Link>
+                )}
+              </div>
+            )}
+
+            {busy && <p className="mt-3 text-sm text-muted-foreground">Sending {busy}…</p>}
+            {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
+            {lastTx && (
+              <a
+                href={`https://explorer.solana.com/tx/${lastTx}?cluster=devnet`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 block text-sm underline"
+              >
+                View last transaction ↗
+              </a>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-        <div className="vd-docs-card">
-          <p className="vd-section-label">Market</p>
-          <dl className="vd-dl">
-            <dt>Kind</dt>
-            <dd>{market.kind}{market.escalated ? " (escalated)" : ""}</dd>
-            <dt>Status</dt>
-            <dd>{market.status}</dd>
-            <dt>End</dt>
-            <dd>{fmtTs(market.endTs)}</dd>
-            {market.kind === "price" && (
-              <>
-                <dt>Comparator</dt>
-                <dd>{market.comparator} {market.threshold.toString()} (×10^{market.thresholdExpo})</dd>
-              </>
-            )}
-            <dt>Rules hash</dt>
-            <dd style={{ wordBreak: "break-all", fontFamily: "Fira Code, monospace", fontSize: "0.72rem" }}>
-              {market.rulesHash.toString("hex")}
-            </dd>
-          </dl>
-          <a
-            href={explorerLink(market.pmMarket)}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ display: "block", marginTop: "0.75rem", fontSize: "0.78rem", color: "var(--vd-text-muted)", textDecoration: "underline" }}
-          >
-            Explorer ↗
-          </a>
-        </div>
+      <div className="flex flex-col gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Market</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+              <dt className="text-muted-foreground">Kind</dt>
+              <dd>{market.kind}{market.escalated ? " (escalated)" : ""}</dd>
+              <dt className="text-muted-foreground">Status</dt>
+              <dd>{market.status}</dd>
+              <dt className="text-muted-foreground">End</dt>
+              <dd>{fmtTs(market.endTs)}</dd>
+              {market.kind === "price" && (
+                <>
+                  <dt className="text-muted-foreground">Comparator</dt>
+                  <dd>{market.comparator} {market.threshold.toString()} (×10^{market.thresholdExpo})</dd>
+                </>
+              )}
+              <dt className="text-muted-foreground">Rules hash</dt>
+              <dd className="break-all font-mono text-xs">{market.rulesHash.toString("hex")}</dd>
+            </dl>
+            <a
+              href={explorerLink(market.pmMarket)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 block text-xs text-muted-foreground underline"
+            >
+              Explorer ↗
+            </a>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

@@ -1,16 +1,16 @@
 import { Suspense } from "react";
-import { DashboardShell } from "@/components/dashboard/shell";
+import { AppShell } from "@/components/dashboard/app-shell";
 import { StudioForm } from "./studio-form";
 
 export default function StudioPage() {
   return (
-    <DashboardShell
+    <AppShell
       title="Market Studio"
-      subtitle="A question becomes structured rules, hashed, and committed on-chain at creation — nobody can change them later. The hash on the right updates as you type."
+      description="A question becomes structured rules, hashed, and committed on-chain at creation — nobody can change them later. The hash on the right updates as you type."
     >
-      <Suspense fallback={<div style={{ height: "24rem" }} />}>
+      <Suspense fallback={<div className="h-96" />}>
         <StudioForm />
       </Suspense>
-    </DashboardShell>
+    </AppShell>
   );
 }

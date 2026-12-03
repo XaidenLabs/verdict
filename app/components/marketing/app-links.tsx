@@ -36,7 +36,7 @@ const links = [
 
 export function MarketingAppLinks() {
   return (
-    <section className="vd-features" style={{ position: "relative" }}>
+    <section id="live-on-devnet" className="vd-features" style={{ position: "relative" }}>
       <div className="vd-container" style={{ position: "relative", zIndex: 10 }}>
         <div style={{ textAlign: "center", marginBottom: "4rem" }}>
           <motion.div
