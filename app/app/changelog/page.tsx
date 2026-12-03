@@ -1,9 +1,11 @@
-import Link from "next/link";
 import { docs, meta } from "@/.source/server";
 import { loader } from "fumadocs-core/source";
 import { toFumadocsSource } from "fumadocs-mdx/runtime/server";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { formatDate } from "@/lib/utils";
+import { MarketingShell } from "@/components/marketing/shell";
+import { MarketingNavbar } from "@/components/marketing/navbar";
+import { MarketingFooter } from "@/components/marketing/footer";
+import "@/styles/verdict-docs.css";
 
 export const instant = false;
 
@@ -34,22 +36,21 @@ export default function ChangelogPage() {
   });
 
   return (
-    <div className="min-h-screen bg-background relative">
-      {/* Header */}
-      <div className="border-b border-border/50">
-        <div className="max-w-5xl mx-auto relative">
-          <div className="p-3 flex items-center justify-between">
-            <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
-              ← Verdict
-            </Link>
-            <h1 className="text-3xl font-semibold tracking-tight">Changelog</h1>
-            <ThemeToggle />
+    <MarketingShell>
+      <div>
+        <MarketingNavbar />
+        <div style={{ paddingTop: "var(--vd-nav-height)" }}>
+          <div className="max-w-5xl mx-auto px-6 lg:px-10 pt-10 pb-4">
+            <h1 className="vd-docs-title vd-text-gradient" style={{ marginBottom: "0.5rem" }}>
+              Changelog
+            </h1>
+            <p className="vd-docs-subtitle" style={{ marginBottom: 0 }}>
+              What shipped, in order. Every entry is a real, verified milestone
+              — nothing here is a placeholder.
+            </p>
           </div>
-        </div>
-      </div>
-
-      {/* Timeline */}
-      <div className="max-w-5xl mx-auto px-6 lg:px-10 pt-10">
+          {/* Timeline */}
+          <div className="max-w-5xl mx-auto px-6 lg:px-10 pb-24">
         <div className="relative">
           {sortedChangelogs.map((changelog) => {
             const MDX = changelog.data.body;
@@ -110,8 +111,11 @@ export default function ChangelogPage() {
               </div>
             );
           })}
+          </div>
         </div>
+        <MarketingFooter />
       </div>
-    </div>
+      </div>
+    </MarketingShell>
   );
 }

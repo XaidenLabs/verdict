@@ -24,6 +24,7 @@
     "buffer": "^6.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "framer-motion": "^12.43.0",
     "fumadocs-core": "^16.19.8",
     "fumadocs-mdx": "^15.6.4",
     "fumadocs-ui": "^16.19.8",

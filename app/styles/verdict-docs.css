@@ -1,0 +1,266 @@
+/* Docs page styles - ported 1:1 from the reference Docs.css, prefixed `.vd-`
+   for the same reason as verdict-marketing.css. */
+
+.vd-docs-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--vd-bg-dark);
+  color: var(--vd-text-main);
+  padding-top: var(--vd-nav-height);
+}
+
+.vd-docs-container {
+  display: flex;
+  width: 100%;
+  max-width: var(--vd-container-width);
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  gap: 3rem;
+  position: relative;
+}
+
+.vd-docs-sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  position: sticky;
+  top: calc(var(--vd-nav-height) + 2rem);
+  height: fit-content;
+  border-right: 1px solid var(--vd-border-color);
+  padding-right: 1.5rem;
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .vd-docs-sidebar {
+    display: block;
+  }
+}
+
+.vd-docs-nav-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vd-brand-light);
+  margin-bottom: 1rem;
+  padding-left: 0.75rem;
+}
+
+.vd-docs-nav-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.25rem;
+  border-radius: var(--vd-radius-sm);
+  color: var(--vd-text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: var(--vd-transition-fast);
+}
+
+.vd-docs-nav-item:hover {
+  color: var(--vd-text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.vd-docs-nav-item.vd-active {
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--vd-brand-light);
+  border-left: 2px solid var(--vd-brand-primary);
+}
+
+.vd-docs-main {
+  flex: 1;
+  max-width: 800px;
+  padding-bottom: 4rem;
+}
+
+.vd-docs-section {
+  margin-bottom: 4rem;
+  scroll-margin-top: calc(var(--vd-nav-height) + 2rem);
+  border-top: 1px solid var(--vd-border-color);
+  padding-top: 4rem;
+}
+
+.vd-docs-section:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.vd-docs-title {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+
+.vd-docs-subtitle {
+  font-size: 1.25rem;
+  color: var(--vd-text-muted);
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+.vd-docs-heading {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.vd-docs-icon-box {
+  display: inline-flex;
+  padding: 0.5rem;
+  border-radius: var(--vd-radius-md);
+  background: rgba(99, 102, 241, 0.2);
+  color: var(--vd-brand-light);
+}
+
+.vd-docs-text {
+  color: #d4d4d4;
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+
+.vd-docs-callout {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--vd-border-color);
+  border-radius: var(--vd-radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.vd-docs-callout h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+  color: var(--vd-brand-light);
+  margin-bottom: 0.5rem;
+}
+
+.vd-docs-code-block {
+  position: relative;
+  background: #0f0f0f;
+  border: 1px solid var(--vd-border-color);
+  border-radius: var(--vd-radius-lg);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+
+.vd-docs-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--vd-border-color);
+}
+
+.vd-window-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.vd-window-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.vd-docs-code-lang {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.75rem;
+  color: var(--vd-text-muted);
+}
+
+.vd-docs-code-content {
+  padding: 1.5rem;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.9rem;
+  color: #e5e5e5;
+  overflow-x: auto;
+  position: relative;
+}
+
+.vd-copy-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  color: var(--vd-text-muted);
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.vd-copy-btn:hover {
+  opacity: 1;
+  color: white;
+}
+
+.vd-docs-warning {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgba(234, 179, 8, 0.1);
+  border: 1px solid rgba(234, 179, 8, 0.2);
+  border-radius: var(--vd-radius-md);
+  color: rgba(253, 224, 71, 0.9);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.vd-docs-warning strong {
+  color: #facc15;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.vd-docs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .vd-docs-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.vd-docs-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--vd-border-color);
+  border-radius: var(--vd-radius-md);
+  padding: 1rem;
+}
+
+.vd-docs-card-title {
+  font-size: 0.9rem;
+  color: var(--vd-text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.vd-docs-card-code {
+  background: rgba(0, 0, 0, 0.5);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--vd-radius-sm);
+  font-family: 'Fira Code', monospace;
+  font-size: 0.85rem;
+  color: #4ade80;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vd-docs-card-code .vd-copy-btn {
+  position: static;
+  opacity: 0.6;
+}
+
+.vd-docs-card-code .vd-copy-btn:hover {
+  opacity: 1;
+  color: white;
+}
