@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutGrid, FlaskConical, Gavel, BookOpen, History, Link2 } from "lucide-react"
+import { LayoutGrid, FlaskConical, Gavel, BookOpen, Link2 } from "lucide-react"
 
 import {
   Sidebar,
@@ -25,7 +25,6 @@ const NAV = [
 
 const FOOTER_LINKS = [
   { href: "/docs", label: "Docs", icon: BookOpen },
-  { href: "/changelog", label: "Changelog", icon: History },
   { href: "https://github.com/XaidenLabs/verdict", label: "GitHub", icon: Link2, external: true },
 ]
 

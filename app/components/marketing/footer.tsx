@@ -12,7 +12,6 @@ export function MarketingFooter() {
     { label: "Home", href: "/" },
     { label: "Features", href: "/#features" },
     { label: "Docs", href: "/docs" },
-    { label: "Changelog", href: "/changelog" },
     { label: "GitHub", href: "https://github.com/XaidenLabs/verdict" },
   ];
 

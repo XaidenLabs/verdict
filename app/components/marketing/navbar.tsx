@@ -8,7 +8,6 @@ import Link from "next/link";
 // Mirrors the landing page's own sections, top to bottom.
 const navLinks = [
   { name: "Features", href: "/#features" },
-  { name: "Live on Devnet", href: "/#live-on-devnet" },
   { name: "How it Works", href: "/#how-it-works" },
   { name: "Docs", href: "/docs" },
   { name: "GitHub", href: "https://github.com/XaidenLabs/verdict" },
