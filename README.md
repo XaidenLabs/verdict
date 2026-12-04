@@ -2,7 +2,7 @@
 
 **Trade uncertainty. Settle with certainty.**
 
-**Live app:** [verdict-seven-phi.vercel.app](https://verdict-seven-phi.vercel.app/)
+**Live app:** [verdict-protocol.pro](https://www.verdict-protocol.pro/)
 
 Verdict is a resolution layer for prediction markets on Solana. It is a program
 that decides, automatically and verifiably, who won a prediction market, so no
@@ -348,10 +348,10 @@ behaves on devnet.
 
 ## 8. Live on devnet right now
 
-- **App:** [verdict-seven-phi.vercel.app](https://verdict-seven-phi.vercel.app/), deployed and publicly reachable, no local setup required to browse it.
+- **App:** [verdict-protocol.pro](https://www.verdict-protocol.pro/), deployed and publicly reachable, no local setup required to browse it.
 - **Program:** [`7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ`](https://explorer.solana.com/address/7V8txr6QSyTcLnan1Mz3YSNgAn84NPg8sZfssTYoZjZJ?cluster=devnet), deployed and executable on Solana devnet.
-- **A real, Pyth-settled price market:** market id `9100000001`, resolved automatically from a live SOL/USD price update, outcome Yes. View it at [`/receipt/9100000001`](https://verdict-seven-phi.vercel.app/receipt/9100000001).
-- **A real, jury-disputed optimistic market:** market id `9100000002`. A proposer proposed an outcome of Yes; a disputer challenged it; three real jurors registered, got approved, committed, and revealed their votes (2 No, 1 Yes); the jury's tally overturned the dishonest proposal to No. View it at [`/receipt/9100000002`](https://verdict-seven-phi.vercel.app/receipt/9100000002).
+- **A real, Pyth-settled price market:** market id `9100000001`, resolved automatically from a live SOL/USD price update, outcome Yes. View it at [`/receipt/9100000001`](https://www.verdict-protocol.pro/receipt/9100000001).
+- **A real, jury-disputed optimistic market:** market id `9100000002`. A proposer proposed an outcome of Yes; a disputer challenged it; three real jurors registered, got approved, committed, and revealed their votes (2 No, 1 Yes); the jury's tally overturned the dishonest proposal to No. View it at [`/receipt/9100000002`](https://www.verdict-protocol.pro/receipt/9100000002).
 
 Both render fully on the live app above, or on your own machine by running it
 locally against devnet (see [section 6](#6-running-it-yourself)). Every
