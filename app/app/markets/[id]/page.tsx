@@ -1,9 +1,22 @@
+import type { Metadata } from "next";
 import { AppShell } from "@/components/dashboard/app-shell";
 import { MarketDetail } from "./market-detail";
 
 // This page renders live on-chain state (wallet connection, real-time market
 // status) via a client component - it can't be statically prerendered.
 export const instant = false;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  return {
+    title: `Market #${id}`,
+    description: `Live status, resolution timeline, and on-chain data for Verdict market #${id}.`,
+  };
+}
 
 export default async function MarketPage({
   params,

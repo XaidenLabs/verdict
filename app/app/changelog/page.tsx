@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { docs, meta } from "@/.source/server";
 import { loader } from "fumadocs-core/source";
 import { toFumadocsSource } from "fumadocs-mdx/runtime/server";
@@ -8,6 +9,11 @@ import { MarketingFooter } from "@/components/marketing/footer";
 import "@/styles/verdict-docs.css";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Changelog",
+  description: "A running log of real, verified Verdict milestones as they shipped.",
+};
 
 const source = loader({
   baseUrl: "/changelog",
