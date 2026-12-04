@@ -1,4 +1,5 @@
 import {
+  ComputeBudgetProgram,
   PublicKey,
   Transaction,
   type Connection,
@@ -65,7 +66,11 @@ export class Verdict {
   ) {}
 
   private async send(ixs: TransactionInstruction[]): Promise<string> {
-    const tx = new Transaction().add(...ixs);
+    // pm-AMM's CPI math (esp. initialize_market against the live, pooled-AMM
+    // binary - see docs/09 D16/D17) can exceed Solana's default 200k CU
+    // budget per transaction. Request the max to stay well clear of it.
+    const computeBudgetIx = ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 });
+    const tx = new Transaction().add(computeBudgetIx, ...ixs);
     tx.feePayer = this.wallet.publicKey;
     const { blockhash, lastValidBlockHeight } = await this.connection.getLatestBlockhash();
     tx.recentBlockhash = blockhash;
